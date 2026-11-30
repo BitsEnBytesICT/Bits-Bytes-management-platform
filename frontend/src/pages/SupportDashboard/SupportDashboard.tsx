@@ -46,17 +46,25 @@ export default function SupportDashboard() {
 
         const getData = async () => {
             await service.getTotalParticipants().then(setTotalParticipants);
-            await service.getPresentParticipants().then(participants => {
+
+            await service.getParticipants().then(participants => {
                 service.getScedules().then(schedules => {
-                    setPresentParticipants(
+                    setParticipants(
                         participants.map(p => {
                             const schedule = schedules.filter(s => s.participant === p.id);
                             const activeSchedule = schedule.filter(
                                 s =>
-                                    s.startDate.getTime() < Date.now() &&
                                     ((s.endDate && s.endDate.getTime() > Date.now()) || !s.endDate) &&
                                     (s[scheduleFieldsByDay[day * 2][0]] || s[scheduleFieldsByDay[day * 2 + 1][0]]),
                             );
+
+                            if (
+                                activeSchedule.length > 0 &&
+                                (activeSchedule[0][scheduleFieldsByDay[day * 2][0]] ||
+                                    activeSchedule[0][scheduleFieldsByDay[day * 2 + 1][0]])
+                            )
+                                presentParticipants.push({...p, schedules: schedule});
+
                             if (
                                 activeSchedule.length > 0 &&
                                 activeSchedule[0][scheduleFieldsByDay[day * 2][0]] &&
@@ -74,19 +82,10 @@ export default function SupportDashboard() {
                         }),
                     );
 
+                    setPresentParticipants([...presentParticipants]);
                     setMorningParticipants([...morningParticipants]);
                     setAfternoonParticipants([...afternoonParticipants]);
                     setFullDayParticipants([...fullDayParticipants]);
-                });
-            });
-            await service.getParticipants().then(participants => {
-                service.getScedules().then(schedules => {
-                    setParticipants(
-                        participants.map(p => {
-                            const schedule = schedules.filter(s => s.participant === p.id);
-                            return {...p, schedules: schedule};
-                        }),
-                    );
                 });
             });
             await service.getWorkplaces().then(setWorkplaces);

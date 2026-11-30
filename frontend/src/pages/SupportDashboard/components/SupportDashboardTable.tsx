@@ -59,7 +59,10 @@ export default function SupportDashboardTable({participants, setParticipants, wo
         {
             key: "shortComments",
             label: "Korte opmerking",
-            render: row => `${row.shortComments ? row.shortComments : "-"}`,
+            render: row => (
+                <div
+                    className={`font-semibold ${row.shortComments ? "text-(--color-red)" : ""}`}>{`${row.shortComments ? row.shortComments : "-"}`}</div>
+            ),
         },
     ];
 
