@@ -9,9 +9,15 @@ interface ISupportDashboardTable {
     participants: IParticipantWithSchedules[];
     setParticipants: (value: IParticipantWithSchedules[]) => void;
     workplaces: IWorkplace[];
+    currentDay: number;
 }
 
-export default function SupportDashboardTable({participants, setParticipants, workplaces}: ISupportDashboardTable) {
+export default function SupportDashboardTable({
+    participants,
+    setParticipants,
+    workplaces,
+    currentDay,
+}: ISupportDashboardTable) {
     const participantColumns: ITableColumn<IParticipantWithSchedules>[] = [
         {key: "firstname", label: "Naam"},
         {
@@ -33,10 +39,8 @@ export default function SupportDashboardTable({participants, setParticipants, wo
             key: "schedules",
             label: "plek",
             render: row => {
-                const weekday = new Date().getDay() - 1;
-                const day = weekday < 0 || weekday > 4 ? 0 : weekday;
-                const morningField = scheduleFieldsByDay[day * 2][0];
-                const afternoonField = scheduleFieldsByDay[day * 2 + 1][0];
+                const morningField = scheduleFieldsByDay[currentDay * 2][0];
+                const afternoonField = scheduleFieldsByDay[currentDay * 2 + 1][0];
                 const now = Date.now();
 
                 const workplaceIds = new Set(
