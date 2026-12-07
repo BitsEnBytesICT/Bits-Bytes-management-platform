@@ -7,7 +7,6 @@ import ParticipantsFilter from "./components/ParticipantsFilter";
 import ParticipantsTable from "./components/ParticipantsTable";
 
 import ParticipantsService from "./Participants.service";
-
 import {IconAddUser, IconDelete, IconExport, IconFilter} from "../../assets";
 
 import SmallPopUp from "../../common/components/SmallPopUp";
