@@ -256,6 +256,24 @@ export default function ParticipantsTable({
                                         ]);
                                         absentParticipant.schedules.push(absentSchedule);
 
+                                        if (absentSchedule.endDate)
+                                            await service.updateParticipant(
+                                                ["id", absentParticipant.id],
+                                                [
+                                                    "shortComments",
+                                                    `Afwezig t/m ${absentSchedule.endDate.toLocaleDateString("nl-NL", {
+                                                        day: "2-digit",
+                                                        month: "2-digit",
+                                                        year: "numeric",
+                                                    })}`,
+                                                ],
+                                            );
+                                        else
+                                            await service.updateParticipant(
+                                                ["id", absentParticipant.id],
+                                                ["shortComments", `Afwezig voor onbepaalde tijd`],
+                                            );
+
                                         setParticipants(
                                             participants.map(p => {
                                                 if (p.id === absentParticipant.id) return {...absentParticipant};

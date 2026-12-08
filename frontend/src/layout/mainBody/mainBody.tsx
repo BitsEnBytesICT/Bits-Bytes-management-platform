@@ -36,21 +36,22 @@ export default function MainBody({setIsOpen}) {
                 location.pathname === "/login" ? "h-screen overflow-hidden" : "my-20"
             }`}>
             <Routes>
-                {routes.map(route => {
-                    if (route.path === "/") {
-                        if (currentAccountType === PermissionsList.support)
-                            return <Route path={route.path} element={route.page[0]} />;
+                {currentAccountType &&
+                    routes.map(route => {
+                        if (route.path === "/") {
+                            if (currentAccountType === PermissionsList.support)
+                                return <Route path={route.path} element={route.page[0]} />;
 
-                        if (currentAccountType === PermissionsList.participant)
-                            return <Route path={route.path} element={route.page[1]} />;
+                            if (currentAccountType === PermissionsList.participant)
+                                return <Route path={route.path} element={route.page[1]} />;
 
-                        return null;
-                    }
+                            return null;
+                        }
 
-                    if (route.roles.find(r => r === currentAccountType))
-                        return <Route path={route.path} element={route.page} />;
-                    else return <Route key={route.path} path={route.path} element={<Navigate to="/" replace />} />;
-                })}
+                        if (route.roles.find(r => r === currentAccountType))
+                            return <Route path={route.path} element={route.page} />;
+                        else return <Route key={route.path} path={route.path} element={<Navigate to="/" replace />} />;
+                    })}
                 <Route path="/login" element={<Login setCurrentAccountType={setCurrentAccountType} />} />
             </Routes>
         </div>
