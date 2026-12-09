@@ -44,7 +44,7 @@ export const navigationItemsMenu: INavigationItem[] = [
     {
         name: "Inventarisatie",
         path: "/inventarisatie",
-        roles: [PermissionsList.superAdmin, PermissionsList.participant, PermissionsList.it],
+        roles: [PermissionsList.superAdmin, PermissionsList.participant, PermissionsList.it, PermissionsList.support],
         icon: IconInventory,
         page: <Inventory />,
     },

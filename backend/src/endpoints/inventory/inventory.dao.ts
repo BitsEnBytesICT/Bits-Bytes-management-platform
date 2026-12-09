@@ -1,3 +1,4 @@
+import ICategory from "../../types/inventory/ICategory";
 import IInventory from "../../types/inventory/IInventory";
 import {daoBase, daoBaseType} from "../../common/daoBase";
 import { inventoryDBAll, inventoryDBQuery } from "../../common/db";
@@ -71,6 +72,16 @@ export default class InventoryDao extends daoBase<IInventory> implements daoBase
 
     findOne(...args: KeyValuePair<IInventory>[]): Promise<IInventory | undefined> {
         throw new Error("Method not implemented.");
+    }
+
+    async createCategory(category: ICategory): Promise<void> {
+        const values = Object.entries(category).filter(([, value]) => value !== undefined) as KeyValuePair<ICategory>[];
+        await inventoryDBQuery<ICategory>(`INSERT INTO ${Tables.Categories} (${values.map(([key]) => String(key)).join(", ")}) VALUES (${values.map(() => "?").join(", ")})`,
+            values.map(([, value]) => value));
+    }
+
+    async listCategories(): Promise<ICategory[]> {
+        return await inventoryDBAll<ICategory>(`SELECT * FROM ${Tables.Categories}`);
     }
 
 }

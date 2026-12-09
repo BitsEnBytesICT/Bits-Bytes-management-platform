@@ -15,6 +15,17 @@ export default class InventoryController {
         res.json(await this.service.list());
     }
 
+    @AuthenticationDecorator(PermissionsList.listInventory)
+    async listCategories(_req: Request, res: Response) {
+        res.json(await this.service.listCategories());
+    }
+
+    @AuthenticationDecorator(PermissionsList.createInventory)
+    async createCategory(req: Request, res: Response) {
+        await this.service.createCategory(req.body?.category);
+        res.sendStatus(200);
+    }
+
     @AuthenticationDecorator(PermissionsList.createInventory)
     async create(req: Request, res: Response) {
         await this.service.create(req.body?.inventory);
