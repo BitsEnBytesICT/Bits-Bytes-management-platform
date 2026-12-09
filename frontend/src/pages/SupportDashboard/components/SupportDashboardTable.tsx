@@ -1,4 +1,5 @@
 import Table from "../../../common/components/Table";
+import {compareDateBiggerThan} from "../../../common/helperFunctions";
 import type {IParticipantWithSchedules} from "../../../types/compontents/IParticipant";
 
 import type {ITableColumn} from "../../../types/compontents/ITable";
@@ -41,11 +42,10 @@ export default function SupportDashboardTable({
             render: row => {
                 const morningField = scheduleFieldsByDay[currentDay * 2][0];
                 const afternoonField = scheduleFieldsByDay[currentDay * 2 + 1][0];
-                const now = Date.now();
 
                 const workplaceIds = new Set(
                     row.schedules
-                        .filter(s => !s.endDate || s.endDate.getTime() > now)
+                        .filter(s => !s.endDate || compareDateBiggerThan(s.endDate, new Date()))
                         .flatMap(s => [s[morningField], s[afternoonField]])
                         .filter(id => id != null),
                 );

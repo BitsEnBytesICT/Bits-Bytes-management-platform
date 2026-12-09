@@ -16,7 +16,7 @@ import Input from "../../../common/components/Input";
 import type {IDateRange} from "../../../types/compontents/IDateRangePicker";
 import Button from "../../../common/components/Button";
 import type ISchedule from "../../../types/schedules/ISchedule";
-import {fromShortDateString} from "../../../common/helperFunctions";
+import {compareDateSmallerThanOrEqual, fromShortDateString} from "../../../common/helperFunctions";
 import type {KeyValuePair} from "../../../types/validation/keyvaluePair";
 
 interface IParticipantsTable {
@@ -215,8 +215,14 @@ export default function ParticipantsTable({
                                             if (
                                                 !s.endDate ||
                                                 (s.endDate &&
-                                                    s.endDate.setHours(0, 0, 0, 0) <=
-                                                        fromShortDateString(dateRange.from).setHours(0, 0, 0, 0))
+                                                    compareDateSmallerThanOrEqual(
+                                                        s.endDate,
+                                                        fromShortDateString(dateRange.from),
+                                                    )) ||
+                                                compareDateSmallerThanOrEqual(
+                                                    s.startDate,
+                                                    fromShortDateString(dateRange.to),
+                                                )
                                             ) {
                                                 if (dateRange.to) {
                                                     const startDate = fromShortDateString(dateRange.to);

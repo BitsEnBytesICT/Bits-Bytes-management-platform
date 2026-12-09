@@ -14,7 +14,7 @@ import FloorPlans from "../../../common/components/floorplans/FloorPlans";
 import type {IRoom} from "../../../types/floorPlans/IRoom";
 import ParticipantpopUpFloorplans from "./ParticipantpopUpFloorplans";
 import type ISchedule from "../../../types/schedules/ISchedule";
-import {fromDateString, toShortDateString} from "../../../common/helperFunctions";
+import {compareDateBiggerThan, fromDateString, toShortDateString} from "../../../common/helperFunctions";
 import type {IParticipant, IParticipantWithSchedules} from "../../../types/compontents/IParticipant";
 
 type ParticipantPopUpMode = "info" | "add" | "edit";
@@ -94,7 +94,7 @@ export default function ParticipantPopUp({
 
         const result = schedules.filter(
             s =>
-                (!s.endDate || s.endDate.getTime() > currentScedule.startDate.getTime()) &&
+                (!s.endDate || compareDateBiggerThan(s.endDate, currentScedule.startDate)) &&
                 s.id !== currentScedule.id &&
                 ((s.monMorning != null && currentScedule.monMorning != null) ||
                     (s.monEvening != null && currentScedule.monEvening != null) ||

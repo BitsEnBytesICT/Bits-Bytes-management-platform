@@ -11,6 +11,7 @@ import type IFloorPlans from "../../../types/compontents/IFloorPlans";
 import {scheduleFieldsByDay} from "../../../types/schedules/ISchedule";
 import FloorplansService from "./floorplans.service";
 import SupportDashboardService from "../../../pages/SupportDashboard/SupportDashboard.service";
+import {compareDateBiggerThan, compareDateSmallerThan} from "../../helperFunctions";
 
 export default function FloorPlans<T>({
     rooms,
@@ -38,6 +39,7 @@ export default function FloorPlans<T>({
     const popup = useRef<HTMLDivElement>(null);
     const currentScale = useRef<number | undefined>(undefined);
     const allWorkplaces = useRef<IWorkplace[]>(workplaces);
+    const lastWallsRoomId = useRef(null);
 
     const popupWidth = 300;
 
@@ -63,8 +65,11 @@ export default function FloorPlans<T>({
                 .then(wps => setOccupancy(wps.filter(wp => wp.RoomID === rooms[active].id)));
         }
 
-        floorplansService.getWalls(rooms[active].id).then(setWalls);
-    }, [rooms, active]);
+        if (lastWallsRoomId.current !== rooms[active].id) {
+            lastWallsRoomId.current = rooms[active].id;
+            floorplansService.getWalls(rooms[active].id).then(setWalls);
+        }
+    }, [rooms, active, currentDay]);
 
     useEffect(() => {
         const day = new Date().getDay() - 1;
@@ -108,12 +113,17 @@ export default function FloorPlans<T>({
             timeslots: [0, 1, 2, 3, 4].map(() => ({Ochtend: "Vrij", Middag: "Vrij"})),
         }));
 
-        const now = Date.now();
+        const compareDate = new Date();
+        if (compareDate.getDay() - 1 !== currentDay)
+            compareDate.setDate(new Date().getDate() - (compareDate.getDay() - 1 - currentDay));
 
         for (const participant of participants) {
             if (!participant.schedules) continue;
             for (const schedule of participant.schedules) {
-                if ((schedule.endDate && schedule.endDate.getTime() < now) || schedule.startDate.getTime() > now)
+                if (
+                    (schedule.endDate && compareDateSmallerThan(schedule.endDate, compareDate)) ||
+                    compareDateBiggerThan(schedule.startDate, compareDate)
+                )
                     continue;
 
                 for (const [field, dayIndex, period] of scheduleFieldsByDay) {

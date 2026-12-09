@@ -31,3 +31,24 @@ export const formatDate = (date?: Date): string => {
 
     return date.toLocaleString("nl-NL", {dateStyle: "short", timeStyle: "short"});
 };
+
+export const compareDateSmallerThan = (a: Date, b: Date): boolean => {
+    if (a.getFullYear() !== b.getFullYear()) return a.getFullYear() < b.getFullYear();
+    if (a.getMonth() !== b.getMonth()) return a.getMonth() < b.getMonth();
+    return a.getDate() < b.getDate();
+};
+
+export const compareDateSmallerThanOrEqual = (a: Date, b: Date): boolean => {
+    if (a.getFullYear() !== b.getFullYear()) return a.getFullYear() < b.getFullYear();
+    if (a.getMonth() !== b.getMonth()) return a.getMonth() < b.getMonth();
+    return a.getDate() <= b.getDate();
+};
+
+export const compareDateBiggerThan = (a: Date, b: Date): boolean => {
+    if (a.getFullYear() !== b.getFullYear()) return a.getFullYear() > b.getFullYear();
+    if (a.getMonth() !== b.getMonth()) return a.getMonth() > b.getMonth();
+    return a.getDate() > b.getDate();
+};
+
+export const compareDateEqual = (a: Date, b: Date): boolean =>
+    a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();

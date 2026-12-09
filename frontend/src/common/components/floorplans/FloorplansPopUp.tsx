@@ -6,6 +6,7 @@ import {scheduleFieldsByDay} from "../../../types/schedules/ISchedule";
 import type {KeyValuePair} from "../../../types/validation/keyvaluePair";
 import Input from "../Input";
 import FloorplansService from "./floorplans.service";
+import {compareDateBiggerThan} from "../../helperFunctions";
 
 export default function FloorplansPopUp({
     currentWorkplace,
@@ -111,14 +112,14 @@ export default function FloorplansPopUp({
                             );
 
                             const openSchedule = participant.schedules.find(
-                                s => !s.endDate || s.endDate.getTime() > Date.now(),
+                                s => !s.endDate || compareDateBiggerThan(s.endDate, new Date()),
                             );
 
                             const schedule = changedSchedule ? changedSchedule : openSchedule;
 
                             if (oldParticipant) {
                                 const oldparticipantSchedule = oldParticipant.schedules.find(
-                                    s => !s.endDate || s.endDate.getTime() > Date.now(),
+                                    s => !s.endDate || compareDateBiggerThan(s.endDate, new Date()),
                                 );
                                 await floorplansService.updateScedule(["id", oldparticipantSchedule.id], [
                                     scheduleFieldsByDay[currentDay * 2 + index][0],
