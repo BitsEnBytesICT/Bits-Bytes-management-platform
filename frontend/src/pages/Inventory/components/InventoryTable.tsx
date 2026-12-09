@@ -26,7 +26,14 @@ const inventoryColumns: ITableColumn<IInventory>[] = [
 export default function InventoryTable({inventory, setInventory}: IInventoryTable) {
     return (
         <div className="flex-1 min-h-0">
-            <Table columns={inventoryColumns} rows={inventory} setRows={setInventory} rowKey="id" checkBox={false} />
+            <Table
+                name="inventoryTable"
+                columns={inventoryColumns}
+                rows={inventory}
+                setRows={setInventory}
+                rowKey="id"
+                checkBox={false}
+            />
         </div>
     );
 }

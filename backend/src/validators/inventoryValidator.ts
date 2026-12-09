@@ -1,19 +1,19 @@
-import { Fun } from "../common/functor";
+import { validatorFun } from "../common/functor";
 import { ValidatorMap, validatorPipe, ValidatorTuple } from "../common/Validator";
 import IInventory from "../types/inventory/IInventory";
-import { validateDateOrUndefined } from "./globalValidators";
+import { isMySqlDateTime, validateNumberUndefined, validateStringNotEmpty } from "./globalValidators";
 
 const MAX_UNSIGNED_INT = 2 ** 32 - 1;
 
-const validateId = Fun<number, boolean>(value => Number.isInteger(value) && value > 0 && value <= MAX_UNSIGNED_INT);
-const validateIdOrUndefined = Fun<number | undefined, boolean>(value => value === undefined || validateId(value));
-const validateCategory = Fun<string, boolean>(value => typeof value === "string" && value.trim().length > 0 && value.length <= 255);
-const validateDescription = Fun<string, boolean>(value => typeof value === "string");
-const validateQuantity = Fun<number, boolean>(value => Number.isInteger(value) && value >= 0 && value <= MAX_UNSIGNED_INT);
-const validateSerialNumber = Fun<string, boolean>(value => typeof value === "string" && value.length <= 255);
+const validateId = validatorFun<number>(value => Number.isInteger(value) && value > 0 && value <= MAX_UNSIGNED_INT);
+const validateCategory = validatorFun<string>(value => typeof value === "string" && value.trim().length > 0 && value.length <= 255);
+const validateDescription = validatorFun<string>(value => typeof value === "string");
+const validateQuantity = validatorFun<number>(value => Number.isInteger(value) && value >= 0 && value <= MAX_UNSIGNED_INT);
+const validateSerialNumber = validatorFun<string>(value => typeof value === "string" && value.length <= 255);
+const validateDateOrUndefined = validatorFun<string | undefined>(value => value === undefined || isMySqlDateTime(value));
 
 export const inventoryValidatorFunctors: ValidatorMap<IInventory> = {
-    id: [validateIdOrUndefined, "id must be a positive integer"],
+    id: [validateNumberUndefined.or(validateId), "id must be a positive integer"],
     category: [validateCategory, "category cannot be empty or above 255 chars"],
     categoryId: [validateId, "categoryId must be a positive integer"],
     description: [validateDescription, "description must be a string"],

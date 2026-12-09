@@ -1,4 +1,4 @@
-import {Document, Page, StyleSheet, Text, View} from "@react-pdf/renderer";
+import {Document, Page, Path, StyleSheet, Svg, Text, View} from "@react-pdf/renderer";
 
 import type {IParticipant} from "../../../types/compontents/IParticipant";
 
@@ -9,6 +9,7 @@ interface IAttendanceExportPDF {
 }
 
 const ROW_HEIGHT = 13.56;
+const COMMENT_COLOR = "#FF5E5E";
 const WORKDAYS = ["Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag"];
 
 const styles = StyleSheet.create({
@@ -49,6 +50,7 @@ const styles = StyleSheet.create({
         paddingLeft: 59.3,
         paddingRight: 12,
         paddingTop: 2,
+        paddingBottom: `${ROW_HEIGHT}pt`,
     },
     participant: {
         flexDirection: "row",
@@ -59,8 +61,18 @@ const styles = StyleSheet.create({
         lineHeight: `${ROW_HEIGHT}pt`,
     },
     name: {
+        lineHeight: `${ROW_HEIGHT}pt`,
+    },
+    commentArrow: {
+        width: 10,
+        height: ROW_HEIGHT,
+        marginHorizontal: 3,
+        flexShrink: 0,
+    },
+    comment: {
         flex: 1,
         lineHeight: `${ROW_HEIGHT}pt`,
+        color: COMMENT_COLOR,
     },
 });
 
@@ -71,9 +83,24 @@ export default function AttendanceExportPDF({
 }: IAttendanceExportPDF) {
     const day = WORKDAYS[new Date().getDay() - 1] ?? "Maandag";
     const sections = [
-        {title: "Ochtend", participants: morningParticipants, minimumRows: 5},
-        {title: "Middag", participants: afternoonParticipants, minimumRows: 4},
-        {title: "Hele dag", participants: fullDayParticipants, minimumRows: 18},
+        {
+            title: "Ochtend",
+            participants: morningParticipants.sort((a, b) =>
+                a.firstname.localeCompare(b.firstname, "nl", {sensitivity: "base"}),
+            ),
+        },
+        {
+            title: "Middag",
+            participants: afternoonParticipants.sort((a, b) =>
+                a.firstname.localeCompare(b.firstname, "nl", {sensitivity: "base"}),
+            ),
+        },
+        {
+            title: "Hele dag",
+            participants: fullDayParticipants.sort((a, b) =>
+                a.firstname.localeCompare(b.firstname, "nl", {sensitivity: "base"}),
+            ),
+        },
     ];
 
     return (
@@ -83,12 +110,12 @@ export default function AttendanceExportPDF({
                     {day}
                 </Text>
 
-                {sections.map(({title, participants, minimumRows}, sectionIndex) => (
+                {sections.map(({title, participants}, sectionIndex) => (
                     <View key={title} style={sectionIndex ? [styles.section, styles.adjoiningSection] : styles.section}>
                         <Text style={styles.heading} minPresenceAhead={ROW_HEIGHT * 2}>
                             {title}
                         </Text>
-                        <View style={[styles.participants, {minHeight: minimumRows * ROW_HEIGHT}]}>
+                        <View style={[styles.participants, {minHeight: ROW_HEIGHT}]}>
                             {participants.map((participant, index) => (
                                 <View key={participant.id ?? index} style={styles.participant} wrap={false}>
                                     <Text style={styles.bullet}>-</Text>
@@ -97,11 +124,27 @@ export default function AttendanceExportPDF({
                                             .filter(Boolean)
                                             .join(" ")}
                                     </Text>
+                                    {participant.shortComments && (
+                                        <>
+                                            <Svg style={styles.commentArrow} viewBox="0 0 10 14">
+                                                <Path
+                                                    d="M1 7 H9 M6 4 L9 7 L6 10"
+                                                    fill="none"
+                                                    stroke={COMMENT_COLOR}
+                                                    strokeWidth={1.1}
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                />
+                                            </Svg>
+                                            <Text style={styles.comment}>{participant.shortComments}</Text>
+                                        </>
+                                    )}
                                 </View>
                             ))}
                         </View>
                     </View>
                 ))}
+                <Text>{morningParticipants.length + afternoonParticipants.length + fullDayParticipants.length}</Text>
             </Page>
         </Document>
     );
