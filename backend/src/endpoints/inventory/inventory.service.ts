@@ -1,5 +1,6 @@
 import serviceBase from "../../common/serviceBase";
 import ICategory from "../../types/inventory/ICategory";
+import ICategoryColumn from "../../types/inventory/ICategoryColumn";
 import IInventory from "../../types/inventory/IInventory";
 import InventoryDao from "./inventory.dao";
 import { KeyValuePair } from "../../common/Validator";
@@ -8,6 +9,16 @@ import IError from "../../types/error/IError";
 import { getCurrentDate } from "../../common/dateFunctions";
 import { categoryValidator } from "../../validators/categoryValidator";
 import { inventoryValidator } from "../../validators/inventoryValidator";
+
+type CategoryRow = Omit<ICategory, "columns"> & { columns?: string | null };
+type InventoryRow = Omit<IInventory, "fields"> & { fields?: string | null };
+
+function parseCategoryColumns(category: CategoryRow): ICategory {
+    return {
+        ...category,
+        columns: category.columns ? (JSON.parse(category.columns) as ICategoryColumn[]) : [],
+    };
+}
 
 export default class InventoryService implements serviceBase<IInventory> {
     dao: InventoryDao
@@ -29,6 +40,7 @@ export default class InventoryService implements serviceBase<IInventory> {
             description: item.description,
             quantity: item.quantity,
             serialNumber: item.serialNumber,
+            fields: item.fields,
             createdAt: getCurrentDate(),
         };
 
@@ -37,6 +49,9 @@ export default class InventoryService implements serviceBase<IInventory> {
             .map(result => result.errorMSG);
         if (errors.length > 0) throw errors;
 
+        const fieldErrors = await this.validateItemFields(newItem);
+        if (fieldErrors.length > 0) throw fieldErrors;
+
         await this.dao.create(newItem);
     }
     update(where: KeyValuePair<IInventory>, ...args: KeyValuePair<IInventory>[]): void {
@@ -44,8 +59,12 @@ export default class InventoryService implements serviceBase<IInventory> {
     delete(...args: any[]): void {
         throw new Error("Method not implemented.");
     }
-    list(...args: any[]): Promise<IInventory[]> {
-        return this.dao.list(...args);
+    async list(...args: any[]): Promise<IInventory[]> {
+        const rows = (await this.dao.list(...args)) as InventoryRow[];
+        return rows.map(row => ({
+            ...row,
+            fields: row.fields ? JSON.parse(row.fields) : undefined,
+        }));
     }
     findOne(...args: KeyValuePair<IInventory>[]): Promise<IInventory | undefined> {
         throw new Error("Method not implemented.");
@@ -61,6 +80,7 @@ export default class InventoryService implements serviceBase<IInventory> {
         const newCategory: ICategory = {
             name: category.name,
             description: category.description,
+            columns: category.columns,
         };
 
         const errors = categoryValidator(newCategory)
@@ -71,7 +91,34 @@ export default class InventoryService implements serviceBase<IInventory> {
         await this.dao.createCategory(newCategory);
     }
 
-    listCategories(): Promise<ICategory[]> {
-        return this.dao.listCategories();
+    async listCategories(): Promise<ICategory[]> {
+        const rows = (await this.dao.listCategories()) as CategoryRow[];
+        return rows.map(parseCategoryColumns);
+    }
+
+    private async validateItemFields(item: IInventory): Promise<string[]> {
+        const errors: string[] = [];
+        const fields = item.fields ?? {};
+        if (Object.keys(fields).length === 0) return errors;
+
+        const category = (await this.listCategories()).find(c => c.id === item.categoryId);
+        if (!category) return ["categoryId does not match an existing category"];
+
+        const columns = category.columns ?? [];
+        for (const [key, value] of Object.entries(fields)) {
+            const column = columns.find(c => c.name === key);
+            if (!column) {
+                errors.push(`field "${key}" is not a column of category "${category.name}"`);
+                continue;
+            }
+            if (column.type === "number" && (typeof value !== "number" || !Number.isFinite(value)))
+                errors.push(`field "${key}" must be a number`);
+            if (column.type === "string" && typeof value !== "string")
+                errors.push(`field "${key}" must be a string`);
+            if (column.type === "boolean" && typeof value !== "boolean")
+                errors.push(`field "${key}" must be a boolean`);
+        }
+
+        return errors;
     }
 }

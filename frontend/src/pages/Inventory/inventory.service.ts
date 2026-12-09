@@ -1,6 +1,7 @@
 import http from "../../common/http.ts";
 import type IInventory from "../../types/Inventory/IInventory.ts";
 import type ICategory from "../../types/Inventory/ICategory.ts";
+import type ICategoryColumn from "../../types/Inventory/ICategoryColumn.ts";
 
 export class InventoryService {
     async getInventoryItems(): Promise<IInventory[]> {
@@ -33,12 +34,13 @@ export class InventoryService {
         return await response.json();
     }
 
-    async createCategory(name: string, description?: string): Promise<string[] | undefined> {
+    async createCategory(name: string, description?: string, columns?: ICategoryColumn[]): Promise<string[] | undefined> {
         if (!name || name.trim().length === 0) return ["Categorie naam is verplicht"];
         const response: Response = await http("/api/inventory/category/create", "POST", {
             category: {
                 name: name.trim(),
                 description: description?.trim() || undefined,
+                columns: columns && columns.length > 0 ? columns : undefined,
             },
         });
         if (response.status === 200) return;

@@ -48,6 +48,14 @@ export default function Inventory() {
         [inventoryCategories],
     );
 
+    const selectedCategoryObject = useMemo(
+        () =>
+            selectedCategory === ALL_CATEGORIES
+                ? undefined
+                : inventoryCategories.find(category => category.name === selectedCategory),
+        [inventoryCategories, selectedCategory],
+    );
+
     const visibleInventoryItems = useMemo(
         () =>
             selectedCategory === ALL_CATEGORIES
@@ -107,7 +115,11 @@ export default function Inventory() {
                 isShown={isFilterShown}
                 setFilteredInventory={setFilteredInventoryItems}
             />
-            <InventoryTable inventory={visibleInventoryItems} setInventory={setFilteredInventoryItems} />
+            <InventoryTable
+                inventory={visibleInventoryItems}
+                setInventory={setFilteredInventoryItems}
+                selectedCategory={selectedCategoryObject}
+            />
         </div>
     );
 }

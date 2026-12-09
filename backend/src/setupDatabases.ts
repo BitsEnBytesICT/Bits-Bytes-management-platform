@@ -175,29 +175,41 @@ export const setupDatabase = () => {
 
     inventoryDb.pragma('foreign_keys = ON');
 
-    const insertCategory = inventoryDb.prepare("INSERT INTO Categories (name, description) VALUES (?, ?)");
+    const insertCategory = inventoryDb.prepare("INSERT INTO Categories (name, description, columns) VALUES (?, ?, ?)");
     const categoryIds: Record<string, number> = {
-        Laptops: Number(insertCategory.run('Laptops', 'Laptops voor deelnemers en begeleiders').lastInsertRowid),
-        Monitoren: Number(insertCategory.run('Monitoren', 'Losse beeldschermen voor werkplekken').lastInsertRowid),
-        Randapparatuur: Number(insertCategory.run('Randapparatuur', 'Toetsenborden, muizen en headsets').lastInsertRowid),
-        Kabels: Number(insertCategory.run('Kabels', null).lastInsertRowid),
+        Laptops: Number(insertCategory.run('Laptops', 'Laptops voor deelnemers en begeleiders', JSON.stringify([
+            { name: 'model', type: 'string' },
+            { name: 'schermgrootte', type: 'number' },
+            { name: 'charger inbegrepen', type: 'boolean' },
+        ])).lastInsertRowid),
+        Monitoren: Number(insertCategory.run('Monitoren', 'Losse beeldschermen voor werkplekken', JSON.stringify([
+            { name: 'model', type: 'string' },
+            { name: 'schermgrootte', type: 'number' },
+        ])).lastInsertRowid),
+        Randapparatuur: Number(insertCategory.run('Randapparatuur', 'Toetsenborden, muizen en headsets', JSON.stringify([
+            { name: 'model', type: 'string' },
+            { name: 'draadloos', type: 'boolean' },
+        ])).lastInsertRowid),
+        Kabels: Number(insertCategory.run('Kabels', null, JSON.stringify([
+            { name: 'lengte', type: 'number' },
+        ])).lastInsertRowid),
     };
 
     const items = [
-        { category: 'Laptops', description: 'Dell Latitude 5440', quantity: 8, serialNumber: 'DL5440-0001' },
-        { category: 'Laptops', description: 'Lenovo ThinkPad T14', quantity: 4, serialNumber: 'LT14-0001' },
-        { category: 'Monitoren', description: 'Dell P2422H 24 inch', quantity: 12, serialNumber: 'DP2422H-0001' },
-        { category: 'Monitoren', description: 'Samsung S27 27 inch', quantity: 3, serialNumber: 'SS27-0001' },
-        { category: 'Randapparatuur', description: 'Logitech K120 toetsenbord', quantity: 20, serialNumber: '' },
-        { category: 'Randapparatuur', description: 'Logitech M90 muis', quantity: 20, serialNumber: '' },
-        { category: 'Randapparatuur', description: 'Jabra Evolve2 30 headset', quantity: 6, serialNumber: 'JE230-0001' },
-        { category: 'Kabels', description: 'HDMI kabel 2m', quantity: 15, serialNumber: '' },
-        { category: 'Kabels', description: 'USB-C oplaadkabel', quantity: 10, serialNumber: '' },
+        { category: 'Laptops', description: 'Dell Latitude 5440', quantity: 8, serialNumber: 'DL5440-0001', fields: { model: 'Latitude 5440', schermgrootte: 14, 'charger inbegrepen': true } },
+        { category: 'Laptops', description: 'Lenovo ThinkPad T14', quantity: 4, serialNumber: 'LT14-0001', fields: { model: 'ThinkPad T14', schermgrootte: 14, 'charger inbegrepen': true } },
+        { category: 'Monitoren', description: 'Dell P2422H 24 inch', quantity: 12, serialNumber: 'DP2422H-0001', fields: { model: 'P2422H', schermgrootte: 24 } },
+        { category: 'Monitoren', description: 'Samsung S27 27 inch', quantity: 3, serialNumber: 'SS27-0001', fields: { model: 'S27', schermgrootte: 27 } },
+        { category: 'Randapparatuur', description: 'Logitech K120 toetsenbord', quantity: 20, serialNumber: '', fields: { model: 'K120', draadloos: false } },
+        { category: 'Randapparatuur', description: 'Logitech M90 muis', quantity: 20, serialNumber: '', fields: { model: 'M90', draadloos: false } },
+        { category: 'Randapparatuur', description: 'Jabra Evolve2 30 headset', quantity: 6, serialNumber: 'JE230-0001', fields: { model: 'Evolve2 30', draadloos: false } },
+        { category: 'Kabels', description: 'HDMI kabel 2m', quantity: 15, serialNumber: '', fields: { lengte: 2 } },
+        { category: 'Kabels', description: 'USB-C oplaadkabel', quantity: 10, serialNumber: '', fields: { lengte: 1 } },
     ];
-    const insertItem = inventoryDb.prepare("INSERT INTO Items (category, categoryId, description, quantity, serialNumber, createdAt) VALUES (?, ?, ?, ?, ?, ?)");
+    const insertItem = inventoryDb.prepare("INSERT INTO Items (category, categoryId, description, quantity, serialNumber, fields, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?)");
 
     for (const item of items) {
-        insertItem.run(item.category, categoryIds[item.category], item.description, item.quantity, item.serialNumber, now);
+        insertItem.run(item.category, categoryIds[item.category], item.description, item.quantity, item.serialNumber, JSON.stringify(item.fields), now);
     }
 
     console.log('Seed data inserted');

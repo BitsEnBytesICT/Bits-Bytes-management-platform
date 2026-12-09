@@ -17,8 +17,20 @@ export default function InventoryItemPopup({categories, onClose, onCreated}: IIn
     const [description, setDescription] = useState<string>("");
     const [quantity, setQuantity] = useState<string>("");
     const [serialNumber, setSerialNumber] = useState<string>("");
+    const [fieldValues, setFieldValues] = useState<Record<string, string | boolean>>({});
 
     const inventoryService = new InventoryService();
+
+    const selectedCategory = categories.find(c => String(c.id) === categoryId);
+    const categoryColumns = selectedCategory?.columns ?? [];
+
+    const onCategoryChange = (id: string) => {
+        setCategoryId(id);
+        setFieldValues({});
+    };
+
+    const setFieldValue = (name: string, value: string | boolean) =>
+        setFieldValues(previous => ({...previous, [name]: value}));
 
     const onSubmit = async () => {
         const errors: string[] = [];
@@ -29,6 +41,26 @@ export default function InventoryItemPopup({categories, onClose, onCreated}: IIn
         const parsedQuantity = Number(quantity);
         if (quantity.trim() === "" || !Number.isInteger(parsedQuantity) || parsedQuantity < 0)
             errors.push("Aantal moet een geheel getal van 0 of hoger zijn");
+
+        const fields: Record<string, string | number | boolean> = {};
+        for (const column of category?.columns ?? []) {
+            const rawValue = fieldValues[column.name];
+            if (column.type === "boolean") {
+                fields[column.name] = Boolean(rawValue);
+            } else if (column.type === "number") {
+                const text = String(rawValue ?? "").trim();
+                if (text === "") continue;
+                const parsed = Number(text.replace(",", "."));
+                if (!Number.isFinite(parsed)) {
+                    errors.push(`${column.name} moet een getal zijn`);
+                    continue;
+                }
+                fields[column.name] = parsed;
+            } else {
+                const text = String(rawValue ?? "").trim();
+                if (text !== "") fields[column.name] = text;
+            }
+        }
 
         if (errors.length > 0) {
             setError(errors);
@@ -41,6 +73,7 @@ export default function InventoryItemPopup({categories, onClose, onCreated}: IIn
             description,
             quantity: parsedQuantity,
             serialNumber,
+            fields,
         });
         if (createErrors) {
             setError(createErrors);
@@ -79,11 +112,31 @@ export default function InventoryItemPopup({categories, onClose, onCreated}: IIn
                                     label: category.name,
                                 }))}
                                 value={categoryId}
-                                onChange={setCategoryId}
+                                onChange={onCategoryChange}
                             />
                             <Input type="text" id="itemDescription" label="Omschrijving" onChange={setDescription} />
                             <Input type="text" id="itemQuantity" label="Aantal" required onChange={setQuantity} />
                             <Input type="text" id="itemSerialNumber" label="Serienummer" onChange={setSerialNumber} />
+                            {categoryColumns.map(column =>
+                                column.type === "boolean" ? (
+                                    <Input
+                                        key={`${categoryId}-${column.name}`}
+                                        type="checkbox"
+                                        id={`itemField-${column.name}`}
+                                        label={column.name}
+                                        checked={Boolean(fieldValues[column.name])}
+                                        onChange={value => setFieldValue(column.name, value)}
+                                    />
+                                ) : (
+                                    <Input
+                                        key={`${categoryId}-${column.name}`}
+                                        type="text"
+                                        id={`itemField-${column.name}`}
+                                        label={column.name}
+                                        onChange={value => setFieldValue(column.name, value)}
+                                    />
+                                ),
+                            )}
                         </div>
                     </div>
                 </div>,
