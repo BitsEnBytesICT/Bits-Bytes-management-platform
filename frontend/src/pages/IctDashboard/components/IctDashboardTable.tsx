@@ -19,21 +19,10 @@ const dummyData = [
         onlineStatus: 0,
     },
 ];
-// const dummyFooterDataOne = [
-//     {
-//         id: "1",
-//         text: "Totaal aantal accounts op de windows server",
-//         link: "url hier"
-//     },
-//     {
-//         id: "2",
-//         text: "admin accounts",
-//         link: "url hier"
-//     }
-// ]
+
 export default function IctDashboardTable({setServerOnline}: any) {
     const displayRows = dummyData as any;
-    const participantColumns: any[] = [
+    const serverColumns: any[] = [
         {key: "hostname", label: "Hostname"},
         {key: "ipAdres", label: "IP Adres"},
         {key: "version", label: "OS/Versie"},
@@ -41,10 +30,10 @@ export default function IctDashboardTable({setServerOnline}: any) {
             key: "onlineStatus",
             label: "Status",
             render: row => {
-                const isPresent = (row as any).onlineStatus === 1;
-                const presenceColor = isPresent ? "text-(--color-green)" : "text-(--color-red)";
+                const isOnline = (row as any).onlineStatus === 1;
+                const onlineColor = isOnline ? "text-(--color-green)" : "text-(--color-red)";
 
-                return <div className={`font-semibold ${presenceColor}`}>{isPresent ? "Online" : "Offline"}</div>;
+                return <div className={`font-semibold ${onlineColor}`}>{isOnline ? "Online" : "Offline"}</div>;
             },
         },
         {
@@ -60,7 +49,8 @@ export default function IctDashboardTable({setServerOnline}: any) {
     return (
         <div className="max-h-120">
             <Table
-                columns={participantColumns}
+                name="servers"
+                columns={serverColumns}
                 rows={displayRows}
                 setRows={setServerOnline}
                 checkBox={false}

@@ -9,9 +9,15 @@ interface ISupportDashboardTable {
     participants: IParticipantWithSchedules[];
     setParticipants: (value: IParticipantWithSchedules[]) => void;
     workplaces: IWorkplace[];
+    currentDay: number;
 }
 
-export default function SupportDashboardTable({participants, setParticipants, workplaces}: ISupportDashboardTable) {
+export default function SupportDashboardTable({
+    participants,
+    setParticipants,
+    workplaces,
+    currentDay,
+}: ISupportDashboardTable) {
     const participantColumns: ITableColumn<IParticipantWithSchedules>[] = [
         {key: "firstname", label: "Naam"},
         {
@@ -33,10 +39,8 @@ export default function SupportDashboardTable({participants, setParticipants, wo
             key: "schedules",
             label: "plek",
             render: row => {
-                const weekday = new Date().getDay() - 1;
-                const day = weekday < 0 || weekday > 4 ? 0 : weekday;
-                const morningField = scheduleFieldsByDay[day * 2][0];
-                const afternoonField = scheduleFieldsByDay[day * 2 + 1][0];
+                const morningField = scheduleFieldsByDay[currentDay * 2][0];
+                const afternoonField = scheduleFieldsByDay[currentDay * 2 + 1][0];
                 const now = Date.now();
 
                 const workplaceIds = new Set(
@@ -47,7 +51,7 @@ export default function SupportDashboardTable({participants, setParticipants, wo
                 );
 
                 return (
-                    <div className="flex flex-wrap">
+                    <div className="flex flex-wrap justify-center">
                         {workplaces
                             .filter(wp => workplaceIds.has(wp.id))
                             .map(wp => wp.name)
@@ -56,11 +60,20 @@ export default function SupportDashboardTable({participants, setParticipants, wo
                 );
             },
         },
+        {
+            key: "shortComments",
+            label: "Korte opmerking",
+            render: row => (
+                <div
+                    className={`font-semibold ${row.shortComments ? "text-(--color-red)" : ""}`}>{`${row.shortComments ? row.shortComments : "-"}`}</div>
+            ),
+        },
     ];
 
     return (
         <div className="max-h-120">
             <Table
+                name="attendanceTable"
                 columns={participantColumns}
                 rows={participants}
                 setRows={setParticipants}

@@ -23,27 +23,19 @@ export default function IctDashboard() {
     const [participants, setParticipants] = useState<IParticipantWithSchedules[]>([]);
     const [rooms, setRooms] = useState<IRoom[]>([]);
     const [workplaces, setWorkplaces] = useState<IWorkplace[]>([]);
-    const [totalParticipants, setTotalParticipants] = useState<number>(0);
-    const [presentParticipants, setPresentParticipants] = useState<IParticipantWithSchedules[]>([]);
     const [clockedin, setClockedin] = useState(0);
 
-    let aanwezig = presentParticipants[0];
+    const opslagData = [
+        {
+            serverStorageUsed: "30",
+            serverStorageTotal: "60",
+        },
+    ];
 
     useEffect(() => {
         const service = new SupportDashboardService();
 
         const getData = async () => {
-            await service.getTotalParticipants().then(setTotalParticipants);
-            await service.getPresentParticipants().then(participants => {
-                service.getScedules().then(schedules => {
-                    setPresentParticipants(
-                        participants.map(p => {
-                            const schedule = schedules.filter(s => s.participant === p.id);
-                            return {...p, schedules: schedule};
-                        }),
-                    );
-                });
-            });
             await service.getParticipants().then(participants => {
                 service.getScedules().then(schedules => {
                     setParticipants(
@@ -72,7 +64,10 @@ export default function IctDashboard() {
                     </div>
                     <div className="flex flex-row gap-8 min-[1000px]:gap-16">
                         <Card title="VM's Online" value={clockedin} />
-                        <Card title="Opslag Windows:" value={`${aanwezig}GB/${totalParticipants}GB`} />
+                        <Card
+                            title="Opslag Windows:"
+                            value={`${opslagData[0].serverStorageUsed}GB / ${opslagData[0].serverStorageTotal}GB`}
+                        />
                     </div>
                 </div>
                 <Shortcuts />
