@@ -10,7 +10,7 @@ export function toDateString(date: Date): string {
 export function fromDateString(dateString: string): Date {
     if (!dateString) return;
     let date = new Date(dateString.replace(" ", "T") + "Z");
-    if (!date.getTime()) return new Date(dateString.replace(".000", ""));
+    if (Number.isNaN(date.getTime())) return new Date(dateString.replace(".000", ""));
     return date;
 }
 

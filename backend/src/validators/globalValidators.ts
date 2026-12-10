@@ -22,9 +22,9 @@ export function isMySqlDateTime(value: string): boolean {
         && date.getUTCSeconds() === second;
 }
 
-export const validatePositiveNumber = validatorFun<number>(value => value > 0);
+export const validatePositiveNumber = validatorFun<number>(value => Number.isInteger(value) && value > 0);
 export const validateStringEmpty = validatorFun<string | undefined>(value => !value);
-export const validateNotNegativeNumber = validatorFun<number>(value => value >= 0);
+export const validateNotNegativeNumber = validatorFun<number>(value => Number.isInteger(value) && value >= 0);
 export const validateNumberUndefined = validatorFun<number | undefined>(value => value === undefined);
 export const validateStringNotEmpty = validatorFun<string>(value => value.length > 0);
 export const validateLenBelow50 = validatorFun<string>(value => value.length < 51);
