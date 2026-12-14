@@ -34,7 +34,11 @@ export class InventoryService {
         return await response.json();
     }
 
-    async createCategory(name: string, description?: string, columns?: ICategoryColumn[]): Promise<string[] | undefined> {
+    async createCategory(
+        name: string,
+        description?: string,
+        columns?: ICategoryColumn[],
+    ): Promise<string[] | undefined> {
         if (!name || name.trim().length === 0) return ["Categorie naam is verplicht"];
         const response: Response = await http("/api/inventory/category/create", "POST", {
             category: {

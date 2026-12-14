@@ -95,7 +95,8 @@ export default function InventoryCategoryPopup({onClose, onCreated}: IInventoryC
                                             bg-(--color-offwhite)
                                             shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-black)_5%,transparent)]">
                                         <span>
-                                            {column.name} ({columnTypeOptions.find(option => option.value === column.type)?.label})
+                                            {column.name} (
+                                            {columnTypeOptions.find(option => option.value === column.type)?.label})
                                         </span>
                                         <button
                                             type="button"

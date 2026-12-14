@@ -2,16 +2,13 @@ import serviceBase from "../../common/serviceBase";
 import ICategory from "../../types/inventory/ICategory";
 import ICategoryColumn from "../../types/inventory/ICategoryColumn";
 import IInventory from "../../types/inventory/IInventory";
-import InventoryDao from "./inventory.dao";
+import InventoryDao, { CategoryRow, InventoryRow } from "./inventory.dao";
 import { KeyValuePair } from "../../common/Validator";
 import { ErrorCodes } from "../../types/error/ErrorCodes";
 import IError from "../../types/error/IError";
 import { getCurrentDate } from "../../common/dateFunctions";
 import { categoryValidator } from "../../validators/categoryValidator";
 import { inventoryValidator } from "../../validators/inventoryValidator";
-
-type CategoryRow = Omit<ICategory, "columns"> & { columns?: string | null };
-type InventoryRow = Omit<IInventory, "fields"> & { fields?: string | null };
 
 function parseCategoryColumns(category: CategoryRow): ICategory {
     return {
@@ -52,7 +49,10 @@ export default class InventoryService implements serviceBase<IInventory> {
         const fieldErrors = await this.validateItemFields(newItem);
         if (fieldErrors.length > 0) throw fieldErrors;
 
-        await this.dao.create(newItem);
+        await this.dao.create({
+            ...newItem,
+            fields: newItem.fields ? JSON.stringify(newItem.fields) : null,
+        });
     }
     update(where: KeyValuePair<IInventory>, ...args: KeyValuePair<IInventory>[]): void {
     }
@@ -88,7 +88,10 @@ export default class InventoryService implements serviceBase<IInventory> {
             .map(result => result.errorMSG);
         if (errors.length > 0) throw errors;
 
-        await this.dao.createCategory(newCategory);
+        await this.dao.createCategory({
+            ...newCategory,
+            columns: newCategory.columns ? JSON.stringify(newCategory.columns) : null,
+        });
     }
 
     async listCategories(): Promise<ICategory[]> {
