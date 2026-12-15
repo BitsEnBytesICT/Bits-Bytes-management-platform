@@ -5,11 +5,14 @@ import type {ITableColumn} from "../../../types/compontents/ITable";
 import type IInventory from "../../../types/Inventory/IInventory.ts";
 import type ICategory from "../../../types/Inventory/ICategory.ts";
 import {formatDate, fromDateString} from "../../../common/helperFunctions.ts";
+import {IconDelete, IconEdit} from "../../../assets";
 
 interface IInventoryTable {
     inventory: IInventory[];
     setInventory: (value: IInventory[]) => void;
     selectedCategory?: ICategory;
+    onEdit: (item: IInventory) => void;
+    onDelete: (item: IInventory) => void;
 }
 
 const baseColumns: ITableColumn<IInventory>[] = [
@@ -32,7 +35,7 @@ function formatFieldValue(value: string | number | boolean | undefined): string 
     return String(value);
 }
 
-export default function InventoryTable({inventory, setInventory, selectedCategory}: IInventoryTable) {
+export default function InventoryTable({inventory, setInventory, selectedCategory, onEdit, onDelete}: IInventoryTable) {
     const columns = useMemo<ITableColumn<IInventory>[]>(
         () => [
             ...baseColumns,
@@ -42,8 +45,28 @@ export default function InventoryTable({inventory, setInventory, selectedCategor
                 sortable: false,
                 render: (row: IInventory) => formatFieldValue(row.fields?.[column.name]),
             })),
+            {
+                key: "actions",
+                label: "",
+                sortable: false,
+                copyable: false,
+                render: (row: IInventory) => (
+                    <div className="flex flex-row gap-3 justify-center">
+                        <img
+                            src={IconEdit}
+                            onClick={() => onEdit(row)}
+                            className="cursor-pointer select-none [-webkit-user-drag:none]"
+                        />
+                        <img
+                            src={IconDelete}
+                            onClick={() => onDelete(row)}
+                            className="cursor-pointer select-none [-webkit-user-drag:none]"
+                        />
+                    </div>
+                ),
+            },
         ],
-        [selectedCategory],
+        [selectedCategory, onEdit, onDelete],
     );
 
     return (

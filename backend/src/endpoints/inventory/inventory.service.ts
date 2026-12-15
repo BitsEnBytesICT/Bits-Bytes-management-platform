@@ -47,17 +47,69 @@ export default class InventoryService implements serviceBase<IInventory> {
         if (errors.length > 0) throw errors;
 
         const fieldErrors = await this.validateItemFields(newItem);
-        if (fieldErrors.length > 0) throw fieldErrors;
+        if (fieldErrors.length > 0) throw fieldErrors.map(message => ({
+            date: new Date(),
+            errorMSG: new Error(message),
+            code: ErrorCodes.InvalidData,
+        }) satisfies IError);
 
         await this.dao.create({
             ...newItem,
             fields: newItem.fields ? JSON.stringify(newItem.fields) : null,
         });
     }
-    update(where: KeyValuePair<IInventory>, ...args: KeyValuePair<IInventory>[]): void {
+    async update(where: KeyValuePair<IInventory>, ...values: KeyValuePair<IInventory>[]): Promise<void> {
+        if (!where || values.length === 0) throw {
+            date: new Date(),
+            errorMSG: new Error("where clause and values are required"),
+            code: ErrorCodes.InvalidData,
+        } satisfies IError;
+
+        const existing = (await this.dao.list(where))[0] as InventoryRow | undefined;
+        if (!existing) throw {
+            date: new Date(),
+            errorMSG: new Error("cannot find inventory item to edit"),
+            code: ErrorCodes.InvalidData,
+        } satisfies IError;
+
+        const updates = Object.fromEntries(values) as Partial<IInventory>;
+        const updated: IInventory = {
+            ...existing,
+            ...updates,
+            fields: updates.fields ?? (existing.fields ? JSON.parse(existing.fields) : undefined),
+        };
+
+        const errors = inventoryValidator(updated)
+            .filter(result => result.kind === "error")
+            .map(result => result.errorMSG);
+        if (errors.length > 0) throw errors;
+
+        const fieldErrors = await this.validateItemFields(updated);
+        if (fieldErrors.length > 0) throw fieldErrors.map(message => ({
+            date: new Date(),
+            errorMSG: new Error(message),
+            code: ErrorCodes.InvalidData,
+        }) satisfies IError);
+
+        await this.dao.update(where, ...values.map(([key, value]) =>
+            (key === "fields" ? [key, value ? JSON.stringify(value) : null] : [key, value]) as unknown as KeyValuePair<IInventory>));
     }
-    delete(...args: any[]): void {
-        throw new Error("Method not implemented.");
+
+    async delete(id: number): Promise<void> {
+        if (!id) throw {
+            date: new Date(),
+            errorMSG: new Error("id is required"),
+            code: ErrorCodes.InvalidData,
+        } satisfies IError;
+
+        const existing = (await this.dao.list(["id", id]))[0];
+        if (!existing) throw {
+            date: new Date(),
+            errorMSG: new Error("cannot find inventory item to delete"),
+            code: ErrorCodes.InvalidData,
+        } satisfies IError;
+
+        await this.dao.delete(["id", id]);
     }
     async list(...args: any[]): Promise<IInventory[]> {
         const rows = (await this.dao.list(...args)) as InventoryRow[];
@@ -99,7 +151,7 @@ export default class InventoryService implements serviceBase<IInventory> {
         return rows.map(parseCategoryColumns);
     }
 
-    private async validateItemFields(item: IInventory): Promise<string[]> {
+    private async validateItemFields(item: Pick<IInventory, "categoryId" | "fields">): Promise<string[]> {
         const errors: string[] = [];
         const fields = item.fields ?? {};
         if (Object.keys(fields).length === 0) return errors;

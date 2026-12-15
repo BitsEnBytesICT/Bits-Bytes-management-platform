@@ -34,11 +34,13 @@ export default class InventoryController {
 
     @AuthenticationDecorator(PermissionsList.updateInventory)
     async update(req: Request, res: Response) {
-        // await this.service.update();
+        await this.service.update(req.body?.where, ...(req.body?.values ?? []));
+        res.sendStatus(200);
     }
 
     @AuthenticationDecorator(PermissionsList.deleteInventory)
     async delete(req: Request, res: Response) {
-        // await this.service.delete();
+        await this.service.delete(req.body?.id);
+        res.sendStatus(200);
     }
 }

@@ -58,11 +58,18 @@ export default class InventoryDao extends daoBase<IInventory> implements daoBase
             values.map(([, value]) => value));
     }
     
-    update(where: KeyValuePair<IInventory>, ...args: KeyValuePair<IInventory>[]): void {
-        throw new Error("Method not implemented.");
+    async update(where: KeyValuePair<IInventory>, ...values: KeyValuePair<IInventory>[]): Promise<void> {
+        await inventoryDBQuery<IInventory>(
+            `UPDATE ${Tables.Items} SET ${values.map(([key]) => `${String(key)} = ?`).join(", ")} WHERE ${
+                where[1] === undefined ? `${String(where[0])} IS NULL` : `${String(where[0])} = ?`}`,
+            [...values.map(([, value]) => value), ...(where[1] === undefined ? [] : [where[1]])]);
     }
-    delete(...args: any[]): void {
-        throw new Error("Method not implemented.");
+
+    async delete(where: KeyValuePair<IInventory>): Promise<void> {
+        await inventoryDBQuery<IInventory>(
+            `DELETE FROM ${Tables.Items} WHERE ${
+                where[1] === undefined ? `${String(where[0])} IS NULL` : `${String(where[0])} = ?`}`,
+            [where[1]]);
     }
 
     async list(...where: KeyValuePair<IInventory>[]): Promise<IInventory[]> {

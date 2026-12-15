@@ -34,6 +34,21 @@ export class InventoryService {
         return await response.json();
     }
 
+    async updateItem(id: number, item: IInventory): Promise<string[] | undefined> {
+        const response: Response = await http("/api/inventory/update", "PATCH", {
+            where: ["id", id],
+            values: Object.entries(item),
+        });
+        if (response.status === 200) return;
+        return await response.json();
+    }
+
+    async deleteItem(id: number): Promise<string[] | undefined> {
+        const response: Response = await http("/api/inventory/delete", "DELETE", {id});
+        if (response.status === 200) return;
+        return await response.json();
+    }
+
     async createCategory(
         name: string,
         description?: string,

@@ -7,11 +7,12 @@ import type IInventory from "../../../types/Inventory/IInventory.ts";
 
 interface IInventoryFilter {
     inventory: IInventory[];
+    categories: string[];
     isShown: boolean;
     setFilteredInventory: (value: IInventory[]) => void;
 }
 
-export default function InventoryFilter({inventory, isShown, setFilteredInventory}: IInventoryFilter) {
+export default function InventoryFilter({inventory, categories, isShown, setFilteredInventory}: IInventoryFilter) {
     const [searchTerm, setSearchTerm] = useLocalStorage("inventory.searchTerm", "");
     const [categoryFilter, setCategoryFilter] = useLocalStorage("inventory.categoryFilter", "");
     const [filterHeight, setFilterHeight] = useState(0);
@@ -42,12 +43,12 @@ export default function InventoryFilter({inventory, isShown, setFilteredInventor
         setFilteredInventory(inventory.filter(matchesFilters));
     }, [inventory, searchTerm, categoryFilter]);
 
-    const categories = [...new Set(inventory.map(item => item.category).filter(Boolean))];
+    const categoryOptions = [...new Set([...categories, ...inventory.map(item => item.category).filter(Boolean)])];
 
     const filterGroups = [
         {
             label: "Categorie",
-            options: categories,
+            options: categoryOptions,
             value: categoryFilter,
             onChange: setCategoryFilter,
         },
