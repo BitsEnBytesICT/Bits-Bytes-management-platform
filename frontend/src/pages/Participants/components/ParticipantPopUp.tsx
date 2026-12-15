@@ -49,6 +49,7 @@ export default function ParticipantPopUp({
     const [error, setError] = useState([]);
     const [schedules, setSchedules] = useState<ISchedule[]>([]);
     const [currentScedule, setCurrentScedule] = useState<ISchedule>();
+    const [hasWorkplace, setHasWorkplace] = useState<boolean>(true);
 
     const isInfo = mode === "info";
     const isEditingSchedule = !isInfo && Boolean(currentScedule);
@@ -428,22 +429,175 @@ export default function ParticipantPopUp({
                                     setCurrentScedule({...currentScedule, endDate: fromDateString(value)})
                                 }
                             />
+
+                            <Input
+                                type="checkbox"
+                                id="HasNoWorkplace"
+                                label="Vaste werkplek"
+                                labelPos="left"
+                                checked={hasWorkplace}
+                                onChange={setHasWorkplace}
+                            />
+
+                            {!hasWorkplace && (
+                                <div className="grid grid-cols-2 gap-x-6 gap-y-4 col-span-2">
+                                    <span
+                                        className="col-span-2 text-[18px] font-extrabold text-center
+                                            text-(--color-darkblue)">
+                                        Dagen aanwezig
+                                    </span>
+                                    <Input
+                                        type="checkbox"
+                                        id="mondayMorning"
+                                        label="Maandag ochtend"
+                                        labelPos="left"
+                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
+                                        checked={!hasWorkplace && currentScedule.monMorning === -1}
+                                        onChange={value => {
+                                            setCurrentScedule({...currentScedule, monMorning: value ? -1 : undefined});
+                                        }}
+                                    />
+
+                                    <Input
+                                        type="checkbox"
+                                        id="mondayEvening"
+                                        label="Maandag middag"
+                                        labelPos="left"
+                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
+                                        checked={!hasWorkplace && currentScedule.monEvening === -1}
+                                        onChange={value => {
+                                            setCurrentScedule({...currentScedule, monEvening: value ? -1 : undefined});
+                                        }}
+                                    />
+
+                                    <Input
+                                        type="checkbox"
+                                        id="tuesdayMorning"
+                                        label="Dinsdag ochtend"
+                                        labelPos="left"
+                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
+                                        checked={!hasWorkplace && currentScedule.thuesMorning === -1}
+                                        onChange={value => {
+                                            setCurrentScedule({
+                                                ...currentScedule,
+                                                thuesMorning: value ? -1 : undefined,
+                                            });
+                                        }}
+                                    />
+
+                                    <Input
+                                        type="checkbox"
+                                        id="tuesdayEvening"
+                                        label="Dinsdag middag"
+                                        labelPos="left"
+                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
+                                        checked={!hasWorkplace && currentScedule.thuesEvening === -1}
+                                        onChange={value => {
+                                            setCurrentScedule({
+                                                ...currentScedule,
+                                                thuesEvening: value ? -1 : undefined,
+                                            });
+                                        }}
+                                    />
+
+                                    <Input
+                                        type="checkbox"
+                                        id="wednesdayMorning"
+                                        label="Woensdag ochtend"
+                                        labelPos="left"
+                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
+                                        checked={!hasWorkplace && currentScedule.wedMorning === -1}
+                                        onChange={value => {
+                                            setCurrentScedule({...currentScedule, wedMorning: value ? -1 : undefined});
+                                        }}
+                                    />
+
+                                    <Input
+                                        type="checkbox"
+                                        id="wednesdayEvening"
+                                        label="Woensdag middag"
+                                        labelPos="left"
+                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
+                                        checked={!hasWorkplace && currentScedule.wedEvening === -1}
+                                        onChange={value => {
+                                            setCurrentScedule({...currentScedule, wedEvening: value ? -1 : undefined});
+                                        }}
+                                    />
+
+                                    <Input
+                                        type="checkbox"
+                                        id="thursdayMorning"
+                                        label="Donderdag ochtend"
+                                        labelPos="left"
+                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
+                                        checked={!hasWorkplace && currentScedule.thursMorning === -1}
+                                        onChange={value => {
+                                            setCurrentScedule({
+                                                ...currentScedule,
+                                                thursMorning: value ? -1 : undefined,
+                                            });
+                                        }}
+                                    />
+
+                                    <Input
+                                        type="checkbox"
+                                        id="thursdayEvening"
+                                        label="Donderdag middag"
+                                        labelPos="left"
+                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
+                                        checked={!hasWorkplace && currentScedule.thursEvening === -1}
+                                        onChange={value => {
+                                            setCurrentScedule({
+                                                ...currentScedule,
+                                                thursEvening: value ? -1 : undefined,
+                                            });
+                                        }}
+                                    />
+
+                                    <Input
+                                        type="checkbox"
+                                        id="fridayMorning"
+                                        label="Vrijdag ochtend"
+                                        labelPos="left"
+                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
+                                        checked={!hasWorkplace && currentScedule.friMorning === -1}
+                                        onChange={value => {
+                                            setCurrentScedule({...currentScedule, friMorning: value ? -1 : undefined});
+                                        }}
+                                    />
+
+                                    <Input
+                                        type="checkbox"
+                                        id="fridayEvening"
+                                        label="Vrijdag middag"
+                                        labelPos="left"
+                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
+                                        checked={!hasWorkplace && currentScedule.friEvening === -1}
+                                        onChange={value => {
+                                            setCurrentScedule({...currentScedule, friEvening: value ? -1 : undefined});
+                                        }}
+                                    />
+                                </div>
+                            )}
                         </div>
 
-                        <FloorPlans
-                            participants={participants}
-                            setParticipants={setParticipants}
-                            rooms={rooms}
-                            height="h-42"
-                            stacked
-                            popupPropsExtra={{
-                                currentScedule: currentScedule,
-                                setCurrentScedule: setCurrentScedule,
-                                currentParticipant: currentParticipant,
-                                isInfo: isInfo,
-                            }}
-                            PopUpContent={ParticipantpopUpFloorplans}
-                            currentEditedScedule={currentScedule}></FloorPlans>
+                        {hasWorkplace && (
+                            <FloorPlans
+                                participants={participants}
+                                setParticipants={setParticipants}
+                                rooms={rooms}
+                                height="h-42"
+                                stacked
+                                popupPropsExtra={{
+                                    currentScedule: currentScedule,
+                                    setCurrentScedule: setCurrentScedule,
+                                    currentParticipant: currentParticipant,
+                                    isInfo: isInfo,
+                                }}
+                                PopUpContent={ParticipantpopUpFloorplans}
+                                currentEditedScedule={currentScedule}
+                            />
+                        )}
                     </div>
                 ) : (
                     <>

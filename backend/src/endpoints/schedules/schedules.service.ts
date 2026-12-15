@@ -106,34 +106,39 @@ export default class ScheduleService implements serviceBase<ISchedule> {
             } satisfies IError
         }
 
-        Object.assign(originalSchedule, Object.fromEntries(values));
+        const newSchedule: ISchedule = {...{
+            startDate: originalSchedule.startDate,
+            endDate: originalSchedule.endDate,
+            name: originalSchedule.name,
+            participant: originalSchedule.participant
+        }, ...Object.fromEntries(values)}
         const schedules = await this.list();
         const overlappingSchedules = schedules.filter((s) => 
-            (!s.endDate || compareDateSmallerThanOrEqual(fromDateString(originalSchedule.startDate), fromDateString(s.endDate))) && 
-        (!originalSchedule.endDate || compareDateSmallerThanOrEqual(fromDateString(s.startDate), fromDateString(originalSchedule.endDate))) &&
-        ((originalSchedule.participant === s.participant && 
-        ((s.monMorning && originalSchedule.monMorning) ||
-        (s.monEvening && originalSchedule.monEvening) ||
-        (s.thuesMorning && originalSchedule.thuesMorning) ||
-        (s.thuesEvening && originalSchedule.thuesEvening) ||
-        (s.wedMorning && originalSchedule.wedMorning) ||
-        (s.wedEvening && originalSchedule.wedEvening) ||
-        (s.thursMorning && originalSchedule.thursMorning) ||
-        (s.thursEvening && originalSchedule.thursEvening) ||
-        (s.friMorning && originalSchedule.friMorning) ||
-        (s.friEvening && originalSchedule.friEvening))) || 
+            (!s.endDate || compareDateSmallerThanOrEqual(fromDateString(newSchedule.startDate), fromDateString(s.endDate))) && 
+        (!newSchedule.endDate || compareDateSmallerThanOrEqual(fromDateString(s.startDate), fromDateString(newSchedule.endDate))) &&
+        ((newSchedule.participant === s.participant && 
+        ((s.monMorning && s.monMorning === newSchedule.monMorning) ||
+        (s.monEvening && s.monEvening === newSchedule.monEvening) ||
+        (s.thuesMorning && s.thuesMorning === newSchedule.thuesMorning) ||
+        (s.thuesEvening && s.thuesEvening === newSchedule.thuesEvening) ||
+        (s.wedMorning && s.wedMorning === newSchedule.wedMorning) ||
+        (s.wedEvening && s.wedEvening === newSchedule.wedEvening) ||
+        (s.thursMorning && s.thursMorning === newSchedule.thursMorning) ||
+        (s.thursEvening && s.thursEvening === newSchedule.thursEvening) ||
+        (s.friMorning && s.friMorning === newSchedule.friMorning) ||
+        (s.friEvening && s.friEvening === newSchedule.friEvening))) || 
 
-        (originalSchedule.participant !== s.participant && 
-        (((s.monMorning !== -1 || originalSchedule.monMorning !== -1) && s.monMorning && s.monMorning === originalSchedule.monMorning) ||
-        ((s.monEvening !== -1 || originalSchedule.monEvening !== -1) && s.monEvening && s.monEvening === originalSchedule.monEvening) ||
-        ((s.thuesMorning !== -1 || originalSchedule.thuesMorning !== -1) && s.thuesMorning && s.thuesMorning === originalSchedule.thuesMorning) ||
-        ((s.thuesEvening !== -1 || originalSchedule.thuesEvening !== -1) && s.thuesEvening && s.thuesEvening === originalSchedule.thuesEvening) ||
-        ((s.wedMorning !== -1 || originalSchedule.wedMorning !== -1) && s.wedMorning && s.wedMorning === originalSchedule.wedMorning) ||
-        ((s.wedEvening !== -1 || originalSchedule.wedEvening !== -1) && s.wedEvening && s.wedEvening === originalSchedule.wedEvening) ||
-        ((s.thursMorning !== -1 || originalSchedule.thursMorning !== -1) && s.thursMorning && s.thursMorning === originalSchedule.thursMorning) ||
-        ((s.thursEvening !== -1 || originalSchedule.thursEvening !== -1) && s.thursEvening && s.thursEvening === originalSchedule.thursEvening) ||
-        ((s.friMorning !== -1 || originalSchedule.friMorning !== -1) && s.friMorning && s.friMorning === originalSchedule.friMorning) ||
-        ((s.friEvening !== -1 || originalSchedule.friEvening !== -1) && s.friEvening && s.friEvening === originalSchedule.friEvening)))));
+        (newSchedule.participant !== s.participant && 
+        (((s.monMorning !== -1 || newSchedule.monMorning !== -1) && s.monMorning && s.monMorning === newSchedule.monMorning) ||
+        ((s.monEvening !== -1 || newSchedule.monEvening !== -1) && s.monEvening && s.monEvening === newSchedule.monEvening) ||
+        ((s.thuesMorning !== -1 || newSchedule.thuesMorning !== -1) && s.thuesMorning && s.thuesMorning === newSchedule.thuesMorning) ||
+        ((s.thuesEvening !== -1 || newSchedule.thuesEvening !== -1) && s.thuesEvening && s.thuesEvening === newSchedule.thuesEvening) ||
+        ((s.wedMorning !== -1 || newSchedule.wedMorning !== -1) && s.wedMorning && s.wedMorning === newSchedule.wedMorning) ||
+        ((s.wedEvening !== -1 || newSchedule.wedEvening !== -1) && s.wedEvening && s.wedEvening === newSchedule.wedEvening) ||
+        ((s.thursMorning !== -1 || newSchedule.thursMorning !== -1) && s.thursMorning && s.thursMorning === newSchedule.thursMorning) ||
+        ((s.thursEvening !== -1 || newSchedule.thursEvening !== -1) && s.thursEvening && s.thursEvening === newSchedule.thursEvening) ||
+        ((s.friMorning !== -1 || newSchedule.friMorning !== -1) && s.friMorning && s.friMorning === newSchedule.friMorning) ||
+        ((s.friEvening !== -1 || newSchedule.friEvening !== -1) && s.friEvening && s.friEvening === newSchedule.friEvening)))));
 
         if (overlappingSchedules.length > 0) {
             throw {

@@ -270,22 +270,20 @@ export default function FloorPlans<T>({
                             className={`absolute z-10 select-none [-webkit-user-drag:none] ${arrowClassName[arrowSide]}`}
                         />
 
-                        {PopUpContent && (
-                            <PopUpContent
-                                canvas={canvas}
-                                currentWorkplace={currentWorkplace}
-                                participants={participants}
-                                setParticipants={setParticipants}
-                                setCurrentWorkplace={setCurrentWorkplace}
-                                currentScale={currentScale}
-                                setWorkplaces={setWorkplacesWithOccupancy}
-                                room={rooms[active]}
-                                workplaces={workplacesWithOccupancy}
-                                walls={walls}
-                                popupPropsExtra={popupPropsExtra}
-                                currentDay={currentDay}
-                            />
-                        )}
+                        <PopUpContent
+                            canvas={canvas}
+                            currentWorkplace={currentWorkplace}
+                            participants={participants}
+                            setParticipants={setParticipants}
+                            setCurrentWorkplace={setCurrentWorkplace}
+                            currentScale={currentScale}
+                            setWorkplaces={setWorkplacesWithOccupancy}
+                            room={rooms[active]}
+                            workplaces={workplacesWithOccupancy}
+                            walls={walls}
+                            popupPropsExtra={popupPropsExtra}
+                            currentDay={currentDay}
+                        />
                     </div>
                 )}
             </div>

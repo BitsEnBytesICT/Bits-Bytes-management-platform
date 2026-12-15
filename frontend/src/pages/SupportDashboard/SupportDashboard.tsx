@@ -35,7 +35,7 @@ export default function SupportDashboard() {
     const [isAddParticipantShown, setIsAddParticipantShown] = useState(false);
     const [clockedin, setClockedin] = useState(0);
     const [workplaces, setWorkplaces] = useState<IWorkplace[]>([]);
-    const [currentDay, setCurrentDay] = useState(0);
+    const [currentDay, setCurrentDay] = useState(undefined);
 
     const [morningParticipants, setMorningParticipants] = useState<IParticipant[]>([]);
     const [afternoonParticipants, setAfternoonParticipants] = useState<IParticipant[]>([]);
