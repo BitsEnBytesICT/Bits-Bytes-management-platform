@@ -18,7 +18,7 @@ export default function Inventory() {
     const [filteredInventoryItems, setFilteredInventoryItems] = useState<IInventory[]>([]);
     const [inventoryCategories, setInventoryCategories] = useState<ICategory[]>([]);
     const [isFilterShown, setIsFilterShown] = useState(false);
-    const [selectedCategory, setSelectedCategory] = useState<string>(ALL_CATEGORIES);
+    const [selectedCategory] = useState<string>(ALL_CATEGORIES);
 
     const [isCategorySelected] = useState<boolean>(true);
     const [isInventoryCategoryPopupOpen, setIsInventoryCategoryPopupOpen] = useState(false);

@@ -69,8 +69,7 @@ export default function InventoryCategoryPopup({onClose, onCreated}: IInventoryC
                 <div className="flex w-full max-w-md mx-auto items-center">
                     <div
                         className="w-full min-h-[160px] px-6 py-6 flex items-center justify-center text-sm font-medium
-                            text-(--color-darkblue) bg-(--color-white) rounded-2xl
-                            shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-black)_5%,transparent)]">
+                            text-(--color-darkblue) bg-(--color-white) rounded-2xl">
                         <div className="w-full flex flex-col gap-y-4">
                             <Input
                                 type="text"
@@ -106,23 +105,26 @@ export default function InventoryCategoryPopup({onClose, onCreated}: IInventoryC
                                         </button>
                                     </div>
                                 ))}
-                                <div className="flex flex-col gap-y-2">
-                                    <Input
-                                        key={`columnName-${columns.length}`}
-                                        type="text"
-                                        id="columnName"
-                                        label="Kolom naam"
-                                        value={columnName}
-                                        onChange={setColumnName}
-                                    />
-                                    <Input
-                                        type="select"
-                                        id="columnType"
-                                        label="Type"
-                                        options={columnTypeOptions}
-                                        value={columnType}
-                                        onChange={value => setColumnType(value as CategoryColumnType)}
-                                    />
+                                <div className="flex flex-col gap-y-6">
+                                    <div className="flex flex-row gap-x-4">
+                                        <Input
+                                            key={`columnName-${columns.length}`}
+                                            type="text"
+                                            id="columnName"
+                                            label="Kolom naam"
+                                            value={columnName}
+                                            onChange={setColumnName}
+                                        />
+                                        <Input
+                                            type="select"
+                                            id="columnType"
+                                            label="Type"
+                                            options={columnTypeOptions}
+                                            value={columnType}
+                                            className="w-56"
+                                            onChange={value => setColumnType(value as CategoryColumnType)}
+                                        />
+                                    </div>
                                     <Button onClick={addColumn}>Voeg kolom toe</Button>
                                 </div>
                             </div>

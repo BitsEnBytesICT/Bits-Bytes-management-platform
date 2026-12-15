@@ -110,8 +110,7 @@ export default function InventoryItemPopup({categories, item, onClose, onCreated
                 <div className="flex w-full max-w-md mx-auto items-center">
                     <div
                         className="w-full min-h-[160px] px-6 py-6 flex items-center justify-center text-sm font-medium
-                            text-(--color-darkblue) bg-(--color-white) rounded-2xl
-                            shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-black)_5%,transparent)]">
+                            text-(--color-darkblue) bg-(--color-white) rounded-2xl">
                         <div className="w-full flex flex-col gap-y-4">
                             <Input
                                 type="select"
