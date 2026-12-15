@@ -89,9 +89,7 @@ export default function ParticipantDashboard() {
                 <Shortcuts />
 
                 <section aria-label="Virtuele machines" className="flex flex-col gap-4">
-                    <div className="flex flex-row flex-wrap gap-4 items-center justify-between">
-                        <span className="text-sm text-(--color-darkblue)/70">VM's en opslag: voorbeeldgegevens</span>
-
+                    <div className="flex flex-row-reverse flex-wrap gap-4 items-center justify-between">
                         <div className="flex flex-row flex-wrap gap-6">
                             <SmallButton
                                 icon={<DashboardButtonIcon src={IconVMs} />}
@@ -144,7 +142,6 @@ export default function ParticipantDashboard() {
                             rooms={rooms}
                             participants={participants}
                             setParticipants={setParticipants}
-                            stacked
                             height="h-100"
                         />
                     )}
