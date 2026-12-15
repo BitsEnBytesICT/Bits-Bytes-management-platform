@@ -79,21 +79,30 @@ export default function FloorplansPopUp({
                         options={[
                             {value: "Vrij", label: "Vrij"},
                             ...participants.map(p => ({
-                                value: `${p.firstname} ${p.prefix ?? ""} ${p.lastname}`,
-                                label: `${p.firstname} ${p.prefix ?? ""} ${p.lastname}`,
+                                value: `${p.firstname} ${p.prefix ?? ""}${p.prefix ? " " : ""}${p.lastname}`,
+                                label: `${p.firstname} ${p.prefix ?? ""}${p.prefix ? " " : ""}${p.lastname}`,
                             })),
                         ]}
                         value={currentWorkplace.timeslots[currentDay][timeslot]}
                         onChange={async value => {
                             let participant: IParticipantWithSchedules;
-                            if (value !== "Vrij")
-                                participant = participants.find(
-                                    p => `${p.firstname} ${p.prefix ?? ""} ${p.lastname}` === value,
-                                );
-                            else
+                            let oldParticipant: IParticipantWithSchedules;
+                            if (value !== "Vrij") {
                                 participant = participants.find(
                                     p =>
-                                        `${p.firstname} ${p.prefix ?? ""} ${p.lastname}` ===
+                                        `${p.firstname} ${p.prefix ?? ""}${p.prefix ? " " : ""}${p.lastname}` === value,
+                                );
+                                if (currentWorkplace.timeslots[currentDay][timeslot] !== "Vrij") {
+                                    oldParticipant = participants.find(
+                                        p =>
+                                            `${p.firstname} ${p.prefix ?? ""}${p.prefix ? " " : ""}${p.lastname}` ===
+                                            currentWorkplace.timeslots[currentDay][timeslot],
+                                    );
+                                }
+                            } else
+                                participant = participants.find(
+                                    p =>
+                                        `${p.firstname} ${p.prefix ?? ""}${p.prefix ? " " : ""}${p.lastname}` ===
                                         currentWorkplace.timeslots[currentDay][timeslot],
                                 );
 
@@ -107,6 +116,15 @@ export default function FloorplansPopUp({
 
                             const schedule = changedSchedule ? changedSchedule : openSchedule;
 
+                            if (oldParticipant) {
+                                const oldparticipantSchedule = oldParticipant.schedules.find(
+                                    s => !s.endDate || s.endDate.getTime() > Date.now(),
+                                );
+                                await floorplansService.updateScedule(["id", oldparticipantSchedule.id], [
+                                    scheduleFieldsByDay[currentDay * 2 + index][0],
+                                    undefined,
+                                ] as KeyValuePair<ISchedule>);
+                            }
                             if (!schedule) {
                                 const newSchedule = {
                                     name: "gemaakt via floorplanner",

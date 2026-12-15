@@ -19,9 +19,12 @@ import type {IRoom} from "../../types/floorPlans/IRoom";
 
 import {IconAddUser, IconExport} from "../../assets";
 
-import buildPDF from "../../common/buildPDF";
-import {type IParticipantWithSchedules} from "../../types/compontents/IParticipant";
+import {type IParticipant, type IParticipantWithSchedules} from "../../types/compontents/IParticipant";
 import {type IWorkplace} from "../../types/floorPlans/IWorkplace";
+import {downloadPDF} from "../../common/buildPDF";
+import AttendanceExportPDF from "./components/AttendancesPDF";
+import {scheduleFieldsByDay} from "../../types/schedules/ISchedule";
+import Tabs from "../../common/components/Tabs";
 
 export default function SupportDashboard() {
     const [totalParticipants, setTotalParticipants] = useState(0);
@@ -31,30 +34,66 @@ export default function SupportDashboard() {
     const [isAddParticipantShown, setIsAddParticipantShown] = useState(false);
     const [clockedin, setClockedin] = useState(0);
     const [workplaces, setWorkplaces] = useState<IWorkplace[]>([]);
+    const [currentDay, setCurrentDay] = useState(0);
+
+    const [morningParticipants, setMorningParticipants] = useState<IParticipant[]>([]);
+    const [afternoonParticipants, setAfternoonParticipants] = useState<IParticipant[]>([]);
+    const [fullDayParticipants, setFullDayParticipants] = useState<IParticipant[]>([]);
 
     useEffect(() => {
+        if (currentDay === undefined) return;
         const service = new SupportDashboardService();
 
         const getData = async () => {
             await service.getTotalParticipants().then(setTotalParticipants);
-            await service.getPresentParticipants().then(participants => {
-                service.getScedules().then(schedules => {
-                    setPresentParticipants(
-                        participants.map(p => {
-                            const schedule = schedules.filter(s => s.participant === p.id);
-                            return {...p, schedules: schedule};
-                        }),
-                    );
-                });
-            });
+
+            const presentParticipantsTemp = [];
+            const morningParticipantsTemp = [];
+            const afternoonParticipantsTemp = [];
+            const fullDayParticipantsTemp = [];
             await service.getParticipants().then(participants => {
                 service.getScedules().then(schedules => {
                     setParticipants(
                         participants.map(p => {
                             const schedule = schedules.filter(s => s.participant === p.id);
+                            const activeSchedule = schedule.filter(
+                                s =>
+                                    ((s.endDate && s.endDate.getTime() > Date.now()) || !s.endDate) &&
+                                    (s[scheduleFieldsByDay[currentDay * 2][0]] ||
+                                        s[scheduleFieldsByDay[currentDay * 2 + 1][0]]),
+                            );
+
+                            if (
+                                activeSchedule.length > 0 &&
+                                (activeSchedule[0][scheduleFieldsByDay[currentDay * 2][0]] ||
+                                    activeSchedule[0][scheduleFieldsByDay[currentDay * 2 + 1][0]])
+                            )
+                                presentParticipantsTemp.push({...p, schedules: schedule});
+
+                            if (
+                                activeSchedule.length > 0 &&
+                                activeSchedule[0][scheduleFieldsByDay[currentDay * 2][0]] &&
+                                activeSchedule[0][scheduleFieldsByDay[currentDay * 2 + 1][0]]
+                            )
+                                fullDayParticipantsTemp.push(p);
+                            else if (
+                                activeSchedule.length > 0 &&
+                                activeSchedule[0][scheduleFieldsByDay[currentDay * 2][0]]
+                            )
+                                morningParticipantsTemp.push(p);
+                            else if (
+                                activeSchedule.length > 0 &&
+                                activeSchedule[0][scheduleFieldsByDay[currentDay * 2 + 1][0]]
+                            )
+                                afternoonParticipantsTemp.push(p);
                             return {...p, schedules: schedule};
                         }),
                     );
+
+                    setPresentParticipants(presentParticipantsTemp);
+                    setMorningParticipants(morningParticipantsTemp);
+                    setAfternoonParticipants(afternoonParticipantsTemp);
+                    setFullDayParticipants(fullDayParticipantsTemp);
                 });
             });
             await service.getWorkplaces().then(setWorkplaces);
@@ -63,6 +102,12 @@ export default function SupportDashboard() {
         };
 
         Promise.all([getData()]);
+    }, [currentDay]);
+
+    useEffect(() => {
+        const day = new Date().getDay() - 1;
+        if (day > 4 || day < 0) setCurrentDay(0);
+        else setCurrentDay(day);
     }, []);
 
     return (
@@ -84,8 +129,8 @@ export default function SupportDashboard() {
                 <Shortcuts />
 
                 <div className="flex flex-col gap-4">
-                    <div className="flex flex-row justify-end">
-                        <div className="flex flex-row gap-6">
+                    <div className="flex flex-row gap-6 justify-end">
+                        <div className="flex flex-row gap-6 mr-auto self-start">
                             <SmallButton
                                 icon={<img className="select-none [-webkit-user-drag:none]" src={IconAddUser} />}
                                 label="Deelnemer toevoegen"
@@ -96,9 +141,26 @@ export default function SupportDashboard() {
                                 label="Exporteer"
                                 icon={<img className="select-none [-webkit-user-drag:none]" src={IconExport} />}
                                 active={false}
-                                onClick={() => buildPDF(participants)}
+                                onClick={async () =>
+                                    await downloadPDF(
+                                        <AttendanceExportPDF
+                                            morningParticipants={morningParticipants}
+                                            afternoonParticipants={afternoonParticipants}
+                                            fullDayParticipants={fullDayParticipants}
+                                        />,
+                                        "aanwezigheidsplanning-export.pdf",
+                                    )
+                                }
                             />
                         </div>
+
+                        <Tabs
+                            tabs={["Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag"]}
+                            active={currentDay}
+                            onChange={value => {
+                                setCurrentDay(value);
+                            }}
+                        />
                     </div>
 
                     <div>
@@ -106,6 +168,7 @@ export default function SupportDashboard() {
                             participants={presentParticipants}
                             setParticipants={setPresentParticipants}
                             workplaces={workplaces}
+                            currentDay={currentDay}
                         />
                     </div>
                 </div>

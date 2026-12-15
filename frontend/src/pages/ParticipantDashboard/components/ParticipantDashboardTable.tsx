@@ -34,6 +34,7 @@ export default function ParticipantDashboardTable({virtualMachines, setVirtualMa
         <div className="overflow-x-auto">
             <div className="min-w-225 max-h-64">
                 <Table
+                    name="virtualMachinesTable"
                     columns={columns}
                     rows={virtualMachines}
                     setRows={setVirtualMachines}

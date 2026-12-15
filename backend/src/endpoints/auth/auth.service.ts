@@ -16,7 +16,7 @@ export default class AuthService {
         this.dao = new AuthDAO();
     }
 
-    login = async (username: string, password: string) => {
+    login = async (username: string, password: string): Promise<[string, number]> => {
         if (!username || !password) throw {
             date: new Date(),
             errorMSG: new Error("gebruikersnaam of wachtwoord mist"),
@@ -30,12 +30,16 @@ export default class AuthService {
             errorMSG: new Error("login gegevens zijn niet juist."),
             code: ErrorCodes.invalidCredentials
         } satisfies IError
+
+        const expTime = Date.now() + 30 * 24 * 60 * 60 * 1000;
         
-        return jwt.sign(
-            { username: encrypt(username) },
-            String(process.env.JWT_SECRET),
-            { expiresIn: FIFTEEN_MINUES_IN_SECONDS }
-        )
+        return [ 
+                jwt.sign(
+                    { username: encrypt(username), cookieExp: encrypt(expTime) },
+                    String(process.env.JWT_SECRET),
+                    { expiresIn: FIFTEEN_MINUES_IN_SECONDS },
+                ),
+            30 * 24 * 60 * 60 * 1000]
     }
 
     verify = async (token: string, apikey?: string) => {
@@ -70,10 +74,11 @@ export default class AuthService {
         }
     }
 
-    refresh = async (token: string) => {
+    refresh = async (token: string): Promise<[string, number]> => {
         try {
             const payload = jwt.verify(token, String(process.env.JWT_SECRET), {ignoreExpiration: true});
             let userName: string = !(typeof payload === "string") && "username" in payload ? payload.username : payload;
+            const cookieExp: string = !(typeof payload === "string") && "cookieExp" in payload ? payload.cookieExp : payload;
             userName = decrypt<string>(userName);
 
             const account = await this.accountService.findOne(["username", userName]);
@@ -84,11 +89,11 @@ export default class AuthService {
                 code: ErrorCodes.invalidCredentials
             } satisfies IError
 
-            return jwt.sign(
-                { username: encrypt(account.username) },
+            return [jwt.sign(
+                { username: encrypt(account.username), cookieExp: cookieExp },
                 String(process.env.JWT_SECRET),
                 { expiresIn: FIFTEEN_MINUES_IN_SECONDS }
-            )
+            ), decrypt<number>(cookieExp) - Date.now()]
         } catch (error) {
             throw {
                 date: new Date(),

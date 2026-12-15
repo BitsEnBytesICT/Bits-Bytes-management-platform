@@ -29,7 +29,7 @@ describe("login", () => {
 
     it("login with username and password and verify token", async () => {
         const token = jwt.sign(
-            { username: encrypt("support") },
+            { username: encrypt("support"), cookieExp: encrypt(Date.now() + 30 * 24 * 60 * 60 * 1000) },
             String(process.env.JWT_SECRET),
             { expiresIn: 900 },
         );
@@ -40,7 +40,7 @@ describe("login", () => {
 
     it("login with username and password and refresh token", async () => {
         const token = jwt.sign(
-            { username: encrypt("support") },
+            { username: encrypt("support"), cookieExp: encrypt(Date.now() + 30 * 24 * 60 * 60 * 1000) },
             String(process.env.JWT_SECRET),
             { expiresIn: -1 },
         );
