@@ -16,6 +16,16 @@ import type {IRoom} from "../../types/floorPlans/IRoom";
 
 import {IconSettings, IconVMs} from "../../assets";
 
+function DashboardButtonIcon({src}: {src: string}) {
+    return (
+        <span
+            aria-hidden="true"
+            className="size-5 shrink-0 bg-(--color-darkblue)"
+            style={{mask: `url("${src}") center / contain no-repeat`}}
+        />
+    );
+}
+
 export default function ParticipantDashboard() {
     const [virtualMachines, setVirtualMachines] = useState(() =>
         new ParticipantDashboardService().getVirtualMachines(),
@@ -84,21 +94,13 @@ export default function ParticipantDashboard() {
 
                         <div className="flex flex-row flex-wrap gap-6">
                             <SmallButton
-                                icon={
-                                    <img alt="" src={IconVMs} className="size-5 select-none [-webkit-user-drag:none]" />
-                                }
+                                icon={<DashboardButtonIcon src={IconVMs} />}
                                 label="VM toevoegen"
                                 onClick={() => setPlaceholderTitle("VM toevoegen")}
                             />
 
                             <SmallButton
-                                icon={
-                                    <img
-                                        alt=""
-                                        src={IconSettings}
-                                        className="size-5 select-none [-webkit-user-drag:none]"
-                                    />
-                                }
+                                icon={<DashboardButtonIcon src={IconSettings} />}
                                 label="Beheer"
                                 onClick={() => setPlaceholderTitle("VM-beheer")}
                             />
@@ -143,7 +145,6 @@ export default function ParticipantDashboard() {
                             participants={participants}
                             setParticipants={setParticipants}
                             stacked
-                            dayButtons={false}
                             height="h-100"
                         />
                     )}
