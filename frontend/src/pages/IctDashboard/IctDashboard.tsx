@@ -1,7 +1,7 @@
 import DateTimeDisplay from "../../common/components/DateTimeDisplay";
 import Card from "../../common/components/Card";
 import Shortcuts from "../../common/components/Shortcuts/Shortcuts";
-import {IconSettings, IconVMs} from "../../assets";
+import {IconSettings, IconVMsblue} from "../../assets";
 import SmallButton from "../../common/components/SmallButton";
 import IctDashboardTable from "./components/IctDashboardTable";
 import {useState} from "react";
@@ -15,6 +15,7 @@ import SupportDashboardService from "../SupportDashboard/SupportDashboard.servic
 import {useEffect} from "react";
 import BeheerPopUp from "./components/beheerpopup.tsx";
 import IctBottomFooter from "./components/ictbottomfooter.tsx";
+import IctAccountTable from "./components/IctAccountTable.tsx";
 
 export default function IctDashboard() {
     const [isAddVmShown, setIsAddVmShown] = useState<boolean>(false);
@@ -75,7 +76,7 @@ export default function IctDashboard() {
                     <div className="flex flex-row justify-end">
                         <div className="flex flex-row gap-6">
                             <SmallButton
-                                icon={<img className="select-none [-webkit-user-drag:none]" src={IconVMs} />}
+                                icon={<img className="select-none [-webkit-user-drag:none]" src={IconVMsblue} />}
                                 label="VM Toevoegen"
                                 onClick={() => setIsAddVmShown(true)}
                             />
@@ -88,6 +89,25 @@ export default function IctDashboard() {
                         </div>
                     </div>
                     <IctDashboardTable serverOnline={serverOnline} setServerOnline={setServerOnline} />
+                </div>
+                // Work in progress / table voor alle accounts //
+                <div className="flex flex-col gap-4">
+                    <div className="flex flex-row justify-end">
+                        <div className="flex flex-row gap-6">
+                            <SmallButton
+                                icon={<img className="select-none [-webkit-user-drag:none]" src={IconVMsblue} />}
+                                label="Account toevoegen"
+                                onClick={() => setIsAddVmShown(true)}
+                            />
+                            <SmallButton
+                                label="Accounts Beheren"
+                                icon={<img className="select-none [-webkit-user-drag:none]" src={IconSettings} />}
+                                active={false}
+                                onClick={() => setIsBeheerShown(true)}
+                            />
+                        </div>
+                    </div>
+                    <IctAccountTable serverOnline={serverOnline} setServerOnline={setServerOnline} />
                 </div>
                 <FloorPlans
                     rooms={rooms}
