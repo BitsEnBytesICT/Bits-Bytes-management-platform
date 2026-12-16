@@ -57,7 +57,9 @@ export default function ParticipantPopUp({
     const service: ParticipantsService = new ParticipantsService();
 
     useEffect(() => {
-        if (mode !== "add") setSchedules([...participant.schedules]);
+        if (mode !== "add") {
+            setSchedules([...participant.schedules]);
+        }
     }, [participant]);
 
     useEffect(() => {
@@ -79,15 +81,32 @@ export default function ParticipantPopUp({
     }, [currentParticipant]);
 
     function openScheduleForm(index?: number) {
-        setCurrentScedule(
+        const currentSceduleTemp =
             index === undefined
                 ? ({name: "", startDate: new Date(), participant: currentParticipant?.id} as ISchedule)
-                : schedules[index],
-        );
+                : schedules[index];
+        setCurrentScedule(currentSceduleTemp);
+
+        if (
+            currentSceduleTemp &&
+            (currentSceduleTemp.monMorning === -1 ||
+                currentSceduleTemp.monEvening === -1 ||
+                currentSceduleTemp.thuesMorning === -1 ||
+                currentSceduleTemp.thuesEvening === -1 ||
+                currentSceduleTemp.wedMorning === -1 ||
+                currentSceduleTemp.wedEvening === -1 ||
+                currentSceduleTemp.thursMorning === -1 ||
+                currentSceduleTemp.thuesEvening === -1 ||
+                currentSceduleTemp.friMorning === -1 ||
+                currentSceduleTemp.friEvening === -1)
+        ) {
+            setHasWorkplace(false);
+        } else setHasWorkplace(true);
     }
 
     function closeScheduleForm() {
         setCurrentScedule(undefined);
+        setHasWorkplace(true);
     }
 
     function saveSchedule() {
@@ -446,137 +465,36 @@ export default function ParticipantPopUp({
                                             text-(--color-darkblue)">
                                         Dagen aanwezig
                                     </span>
-                                    <Input
-                                        type="checkbox"
-                                        id="mondayMorning"
-                                        label="Maandag ochtend"
-                                        labelPos="left"
-                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
-                                        checked={!hasWorkplace && currentScedule.monMorning === -1}
-                                        onChange={value => {
-                                            setCurrentScedule({...currentScedule, monMorning: value ? -1 : undefined});
-                                        }}
-                                    />
 
-                                    <Input
-                                        type="checkbox"
-                                        id="mondayEvening"
-                                        label="Maandag middag"
-                                        labelPos="left"
-                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
-                                        checked={!hasWorkplace && currentScedule.monEvening === -1}
-                                        onChange={value => {
-                                            setCurrentScedule({...currentScedule, monEvening: value ? -1 : undefined});
-                                        }}
-                                    />
-
-                                    <Input
-                                        type="checkbox"
-                                        id="tuesdayMorning"
-                                        label="Dinsdag ochtend"
-                                        labelPos="left"
-                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
-                                        checked={!hasWorkplace && currentScedule.thuesMorning === -1}
-                                        onChange={value => {
-                                            setCurrentScedule({
-                                                ...currentScedule,
-                                                thuesMorning: value ? -1 : undefined,
-                                            });
-                                        }}
-                                    />
-
-                                    <Input
-                                        type="checkbox"
-                                        id="tuesdayEvening"
-                                        label="Dinsdag middag"
-                                        labelPos="left"
-                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
-                                        checked={!hasWorkplace && currentScedule.thuesEvening === -1}
-                                        onChange={value => {
-                                            setCurrentScedule({
-                                                ...currentScedule,
-                                                thuesEvening: value ? -1 : undefined,
-                                            });
-                                        }}
-                                    />
-
-                                    <Input
-                                        type="checkbox"
-                                        id="wednesdayMorning"
-                                        label="Woensdag ochtend"
-                                        labelPos="left"
-                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
-                                        checked={!hasWorkplace && currentScedule.wedMorning === -1}
-                                        onChange={value => {
-                                            setCurrentScedule({...currentScedule, wedMorning: value ? -1 : undefined});
-                                        }}
-                                    />
-
-                                    <Input
-                                        type="checkbox"
-                                        id="wednesdayEvening"
-                                        label="Woensdag middag"
-                                        labelPos="left"
-                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
-                                        checked={!hasWorkplace && currentScedule.wedEvening === -1}
-                                        onChange={value => {
-                                            setCurrentScedule({...currentScedule, wedEvening: value ? -1 : undefined});
-                                        }}
-                                    />
-
-                                    <Input
-                                        type="checkbox"
-                                        id="thursdayMorning"
-                                        label="Donderdag ochtend"
-                                        labelPos="left"
-                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
-                                        checked={!hasWorkplace && currentScedule.thursMorning === -1}
-                                        onChange={value => {
-                                            setCurrentScedule({
-                                                ...currentScedule,
-                                                thursMorning: value ? -1 : undefined,
-                                            });
-                                        }}
-                                    />
-
-                                    <Input
-                                        type="checkbox"
-                                        id="thursdayEvening"
-                                        label="Donderdag middag"
-                                        labelPos="left"
-                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
-                                        checked={!hasWorkplace && currentScedule.thursEvening === -1}
-                                        onChange={value => {
-                                            setCurrentScedule({
-                                                ...currentScedule,
-                                                thursEvening: value ? -1 : undefined,
-                                            });
-                                        }}
-                                    />
-
-                                    <Input
-                                        type="checkbox"
-                                        id="fridayMorning"
-                                        label="Vrijdag ochtend"
-                                        labelPos="left"
-                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
-                                        checked={!hasWorkplace && currentScedule.friMorning === -1}
-                                        onChange={value => {
-                                            setCurrentScedule({...currentScedule, friMorning: value ? -1 : undefined});
-                                        }}
-                                    />
-
-                                    <Input
-                                        type="checkbox"
-                                        id="fridayEvening"
-                                        label="Vrijdag middag"
-                                        labelPos="left"
-                                        labelClassName="ml-1.5 mr-auto font-semibold text-(--color-darkblue)"
-                                        checked={!hasWorkplace && currentScedule.friEvening === -1}
-                                        onChange={value => {
-                                            setCurrentScedule({...currentScedule, friEvening: value ? -1 : undefined});
-                                        }}
-                                    />
+                                    {(
+                                        [
+                                            ["monMorning", "Maandag ochtend"],
+                                            ["monEvening", "Maandag middag"],
+                                            ["thuesMorning", "Dinsdag ochtend"],
+                                            ["thuesEvening", "Dinsdag middag"],
+                                            ["wedMorning", "Woensdag ochtend"],
+                                            ["wedEvening", "Woensdag middag"],
+                                            ["thursMorning", "Donderdag ochtend"],
+                                            ["thursEvening", "Donderdag middag"],
+                                            ["friMorning", "Vrijdag ochtend"],
+                                            ["friEvening", "Vrijdag middag"],
+                                        ] as const
+                                    ).map(day => (
+                                        <Input
+                                            type="checkbox"
+                                            id={day[0]}
+                                            label={`${day[1]}${currentScedule[day[0]] && currentScedule[day[0]] !== -1 ? " !" : ""}`}
+                                            labelPos="left"
+                                            labelClassName={`ml-1.5 mr-auto font-semibold ${currentScedule[day[0]] && currentScedule[day[0]] !== -1 ? "text-(--color-red)" : "text-(--color-darkblue)"}`}
+                                            checked={!hasWorkplace && currentScedule[day[0]] === -1}
+                                            onChange={value => {
+                                                setCurrentScedule({
+                                                    ...currentScedule,
+                                                    [day[0]]: value ? -1 : undefined,
+                                                });
+                                            }}
+                                        />
+                                    ))}
                                 </div>
                             )}
                         </div>
