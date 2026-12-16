@@ -23,6 +23,10 @@ export enum PermissionsList {
     scheduleDelete = "schedule.delete",
     wallList = "wall.list",
     workplaceList = "workplace.list",
+    createInventory = "inventory.create",
+    updateInventory = "inventory.update",
+    deleteInventory = "inventory.delete",
+    listInventory = "inventory.list",
     workplaceCreate = "workplace.create",
     workplaceUpdate = "workplace.update",
 }

@@ -30,5 +30,6 @@ export const validateStringNotEmpty = validatorFun<string>(value => value.length
 export const validateLenBelow50 = validatorFun<string>(value => value.length < 51);
 export const validateLenBelow100 = validatorFun<string>(value => value.length < 101);
 export const validateDate = validatorFun<string>(isMySqlDateTime);
+export const validateDateOrUndefined = validatorFun<string | undefined>(value => value === undefined || isMySqlDateTime(value));
 export const validateStringUndefined = validatorFun<string | undefined>(value => value === undefined);
 export const identityValidator = validatorFun<any>((_ => true));

@@ -32,3 +32,6 @@ export {default as IconAbsent} from "./ui/icon-absent.svg";
 export {default as LogoWhite} from "./logo/logo-white.svg";
 export {default as LogoDefault} from "./logo/logo-default.svg";
 export {default as LogoDefaultPng} from "./logo/logo-default.png";
+
+//other
+export {default as PlusIcon} from "./ui/plus-icon.svg";
