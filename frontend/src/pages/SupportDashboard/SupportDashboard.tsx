@@ -25,6 +25,7 @@ import {downloadPDF} from "../../common/buildPDF";
 import AttendanceExportPDF from "./components/AttendancesPDF";
 import {scheduleFieldsByDay} from "../../types/schedules/ISchedule";
 import Tabs from "../../common/components/Tabs";
+import {compareDateBiggerThan} from "../../common/helperFunctions";
 
 export default function SupportDashboard() {
     const [totalParticipants, setTotalParticipants] = useState(0);
@@ -34,7 +35,7 @@ export default function SupportDashboard() {
     const [isAddParticipantShown, setIsAddParticipantShown] = useState(false);
     const [clockedin, setClockedin] = useState(0);
     const [workplaces, setWorkplaces] = useState<IWorkplace[]>([]);
-    const [currentDay, setCurrentDay] = useState(0);
+    const [currentDay, setCurrentDay] = useState(undefined);
 
     const [morningParticipants, setMorningParticipants] = useState<IParticipant[]>([]);
     const [afternoonParticipants, setAfternoonParticipants] = useState<IParticipant[]>([]);
@@ -58,7 +59,7 @@ export default function SupportDashboard() {
                             const schedule = schedules.filter(s => s.participant === p.id);
                             const activeSchedule = schedule.filter(
                                 s =>
-                                    ((s.endDate && s.endDate.getTime() > Date.now()) || !s.endDate) &&
+                                    ((s.endDate && compareDateBiggerThan(s.endDate, new Date())) || !s.endDate) &&
                                     (s[scheduleFieldsByDay[currentDay * 2][0]] ||
                                         s[scheduleFieldsByDay[currentDay * 2 + 1][0]]),
                             );

@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {createRoot} from "react-dom/client";
-import {BrowserRouter} from "react-router-dom";
+import {BrowserRouter, useNavigate} from "react-router-dom";
 
 import Navigation from "./layout/navigation/Navigation";
 import MainBody from "./layout/mainBody/mainBody";
@@ -8,6 +8,9 @@ import MainBody from "./layout/mainBody/mainBody";
 import {LogoDefault} from "./assets";
 
 import "./index.css";
+import http from "./common/http";
+import type IAccount from "./types/accounts/IAccount";
+import type {PermissionsList} from "./types/accounts/accountTypes";
 
 function Mobile() {
     return (
@@ -28,24 +31,43 @@ function Mobile() {
 function App() {
     const [isOpen, setIsOpen] = useState(false);
     const [isMobile, setIsMobile] = useState(window.innerWidth < 800);
+    const [currentAccountType, setCurrentAccountType] = useState<PermissionsList>();
+
+    const navigate = useNavigate();
 
     useEffect(() => {
+        const isVerified = async () => {
+            if ((await http("/api/verify", "POST")).status !== 200) {
+                navigate("/login");
+                return;
+            } else {
+                const account: IAccount = await (await http("/api/account/current", "GET")).json();
+                setCurrentAccountType(account.type);
+            }
+        };
+
+        isVerified();
+
         const mediaQuery = window.matchMedia("(max-width: 799px)");
         const updateIsMobile = () => setIsMobile(mediaQuery.matches);
         updateIsMobile();
         mediaQuery.addEventListener("change", updateIsMobile);
 
-        return () => {
-            mediaQuery.removeEventListener("change", updateIsMobile);
-        };
+        return () => mediaQuery.removeEventListener("change", updateIsMobile);
     }, []);
 
     if (isMobile) return <Mobile />;
 
     return (
         <>
-            <MainBody setIsOpen={setIsOpen} />
-            <Navigation isOpen={isOpen} setIsOpen={setIsOpen} />
+            <MainBody
+                setIsOpen={setIsOpen}
+                currentAccountType={currentAccountType}
+                setCurrentAccountType={setCurrentAccountType}
+            />
+            {currentAccountType && (
+                <Navigation isOpen={isOpen} setIsOpen={setIsOpen} currentAccountType={currentAccountType} />
+            )}
         </>
     );
 }

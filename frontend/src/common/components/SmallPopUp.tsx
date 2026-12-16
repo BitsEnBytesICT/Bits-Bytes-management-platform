@@ -2,8 +2,19 @@ import ConfirmButton from "./ConfirmButton";
 
 import {IconClose} from "../../assets";
 import type ISmallPopUp from "../../types/compontents/ISmallPopUp";
+import {useEffect} from "react";
 
 export default function SmallPopUp(props: ISmallPopUp) {
+    useEffect(() => {
+        const onEscape = (e: any) => {
+            if (e.key === "Escape") props.onCancel();
+        };
+
+        document.addEventListener("keydown", onEscape, false);
+
+        return () => document.removeEventListener("keydown", onEscape, false);
+    }, []);
+
     return (
         <div
             className={`flex items-center justify-center fixed inset-0 z-50

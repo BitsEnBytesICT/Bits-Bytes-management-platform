@@ -1,11 +1,21 @@
 import type IPopUp from "../../types/compontents/IPopUp";
 
 import {IconClose} from "../../assets";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import Button from "./Button";
 
 export default function PopUp({onClose, onPrevious, title, children, button, errors}: IPopUp) {
     const [page, setPage] = useState(0);
+
+    useEffect(() => {
+        const onEscape = (e: any) => {
+            if (e.key === "Escape") onClose();
+        };
+
+        document.addEventListener("keydown", onEscape, false);
+
+        return () => document.removeEventListener("keydown", onEscape, false);
+    }, []);
 
     return (
         <div className="flex items-center justify-center fixed inset-0 z-50 bg-(--color-black)/50">
