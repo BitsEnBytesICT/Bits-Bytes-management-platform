@@ -7,8 +7,13 @@ import {navigationItemsMenu, navigationItemsIT, navigationItemsAccount} from "./
 import type {INavigationItem} from "../../types/navigation/INavigation";
 
 import {ShapeLeft, ShapeRight, ButtonMenu, LogoWhite} from "../../assets";
+import {useEffect, useState} from "react";
 
-export default function Navigation({isOpen, setIsOpen}) {
+export default function Navigation({isOpen, setIsOpen, currentAccountType}) {
+    const [navigationItemsMenuFiltered, setNavigationItemsMenuFiltered] = useState<INavigationItem[]>([]);
+    const [navigationItemsITFiltered, setNavigationItemsITFiltered] = useState<INavigationItem[]>([]);
+    const [navigationItemsAccountFiltered, setNavigationItemsAccountFiltered] = useState<INavigationItem[]>([]);
+
     const location = useLocation();
     const navigate = useNavigate();
     const isLoginPage = location.pathname === "/login";
@@ -26,6 +31,15 @@ export default function Navigation({isOpen, setIsOpen}) {
         await http("/api/logout", "POST");
         navigate("/login");
     };
+
+    useEffect(() => {
+        if (!currentAccountType) return;
+        setNavigationItemsMenuFiltered(navigationItemsMenu.filter(item => item.roles.includes(currentAccountType)));
+        setNavigationItemsITFiltered(navigationItemsIT.filter(item => item.roles.includes(currentAccountType)));
+        setNavigationItemsAccountFiltered(
+            navigationItemsAccount.filter(item => item.roles.includes(currentAccountType)),
+        );
+    }, [currentAccountType]);
 
     const navMenuItem = (item: INavigationItem) => (
         <div key={item.path} className="flex gap-2.5 items-center cursor-pointer">
@@ -103,35 +117,41 @@ export default function Navigation({isOpen, setIsOpen}) {
                             className="pl-6! pt-29.5! min-[1000px]:pr-8! [@media(min-height:740px)]:pt-37.5! flex
                                 flex-col gap-6! [@media(min-height:740px)]:gap-12! bg-(--color-darkblue)
                                 shadow-[2px_0_0_var(--color-darkblue)] pointer-events-auto">
-                            <div className="flex flex-col gap-3.5">
-                                <div
-                                    className="block font-medium text-(--color-lightblue) transition-colors duration-300
-                                        ease-in-out">
-                                    Menu
+                            {navigationItemsMenuFiltered.length > 0 && (
+                                <div className="flex flex-col gap-3.5">
+                                    <div
+                                        className="block font-medium text-(--color-lightblue) transition-colors
+                                            duration-300 ease-in-out">
+                                        Menu
+                                    </div>
+
+                                    {navigationItemsMenuFiltered.map(item => navMenuItem(item))}
                                 </div>
+                            )}
 
-                                {navigationItemsMenu.map(item => navMenuItem(item))}
-                            </div>
+                            {navigationItemsITFiltered.length > 0 && (
+                                <div className="flex flex-col gap-3.5">
+                                    <div
+                                        className="block font-medium text-(--color-lightblue) transition-colors
+                                            duration-300 ease-in-out">
+                                        Beheer
+                                    </div>
 
-                            <div className="flex flex-col gap-3.5">
-                                <div
-                                    className="block font-medium text-(--color-lightblue) transition-colors duration-300
-                                        ease-in-out">
-                                    Beheer
+                                    {navigationItemsITFiltered.map(item => navMenuItem(item))}
                                 </div>
+                            )}
 
-                                {navigationItemsIT.map(item => navMenuItem(item))}
-                            </div>
+                            {navigationItemsAccountFiltered.length > 0 && (
+                                <div className="flex flex-col gap-3.5">
+                                    <div
+                                        className="block font-medium text-(--color-lightblue) transition-colors
+                                            duration-300 ease-in-out">
+                                        Account
+                                    </div>
 
-                            <div className="flex flex-col gap-3.5">
-                                <div
-                                    className="block font-medium text-(--color-lightblue) transition-colors duration-300
-                                        ease-in-out">
-                                    Account
+                                    {navigationItemsAccountFiltered.map(item => navMenuItem(item))}
                                 </div>
-
-                                {navigationItemsAccount.map(item => navMenuItem(item))}
-                            </div>
+                            )}
                         </nav>
 
                         <img
