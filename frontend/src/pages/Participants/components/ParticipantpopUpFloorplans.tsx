@@ -36,12 +36,13 @@ export default function ParticipantpopUpFloorplans({
                 p =>
                     `${p.firstname} ${p.prefix ?? ""}${p.prefix ? " " : ""}${p.lastname}` ===
                         currentWorkplace.timeslots[currentDay].Ochtend &&
-                    p.id !== popupPropsExtra.currentParticipant.id,
+                    (!popupPropsExtra.currentParticipant || p.id !== popupPropsExtra.currentParticipant.id),
             ),
             participants.find(
                 p =>
                     `${p.firstname} ${p.prefix ?? ""}${p.prefix ? " " : ""}${p.lastname}` ===
-                        currentWorkplace.timeslots[currentDay].Middag && p.id !== popupPropsExtra.currentParticipant.id,
+                        currentWorkplace.timeslots[currentDay].Middag &&
+                    (!popupPropsExtra.currentParticipant || p.id !== popupPropsExtra.currentParticipant.id),
             ),
         ]);
     }, [participants, currentDay]);
@@ -91,7 +92,8 @@ export default function ParticipantpopUpFloorplans({
                             type="checkbox"
                             readOnly={
                                 (currentParticipants?.[index]?.id !== undefined &&
-                                    currentParticipants?.[index]?.id !== popupPropsExtra.currentParticipant.id &&
+                                    (!popupPropsExtra.currentParticipant ||
+                                        currentParticipants?.[index]?.id !== popupPropsExtra.currentParticipant.id) &&
                                     currentWorkplace.id !== popupPropsExtra.currentScedule[scheduleField]) ||
                                 popupPropsExtra.isInfo
                             }

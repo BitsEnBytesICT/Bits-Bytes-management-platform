@@ -14,7 +14,7 @@ import FloorPlans from "../../../common/components/floorplans/FloorPlans";
 import type {IRoom} from "../../../types/floorPlans/IRoom";
 import ParticipantpopUpFloorplans from "./ParticipantpopUpFloorplans";
 import type ISchedule from "../../../types/schedules/ISchedule";
-import {fromDateString, toShortDateString} from "../../../common/helperFunctions";
+import {compareDateBiggerThan, fromDateString, toShortDateString} from "../../../common/helperFunctions";
 import type {IParticipant, IParticipantWithSchedules} from "../../../types/compontents/IParticipant";
 
 type ParticipantPopUpMode = "info" | "add" | "edit";
@@ -49,6 +49,7 @@ export default function ParticipantPopUp({
     const [error, setError] = useState([]);
     const [schedules, setSchedules] = useState<ISchedule[]>([]);
     const [currentScedule, setCurrentScedule] = useState<ISchedule>();
+    const [hasWorkplace, setHasWorkplace] = useState<boolean>(true);
 
     const isInfo = mode === "info";
     const isEditingSchedule = !isInfo && Boolean(currentScedule);
@@ -56,7 +57,9 @@ export default function ParticipantPopUp({
     const service: ParticipantsService = new ParticipantsService();
 
     useEffect(() => {
-        if (mode !== "add") setSchedules([...participant.schedules]);
+        if (mode !== "add") {
+            setSchedules([...participant.schedules]);
+        }
     }, [participant]);
 
     useEffect(() => {
@@ -78,15 +81,32 @@ export default function ParticipantPopUp({
     }, [currentParticipant]);
 
     function openScheduleForm(index?: number) {
-        setCurrentScedule(
+        const currentSceduleTemp =
             index === undefined
                 ? ({name: "", startDate: new Date(), participant: currentParticipant?.id} as ISchedule)
-                : schedules[index],
-        );
+                : schedules[index];
+        setCurrentScedule(currentSceduleTemp);
+
+        if (
+            currentSceduleTemp &&
+            (currentSceduleTemp.monMorning === -1 ||
+                currentSceduleTemp.monEvening === -1 ||
+                currentSceduleTemp.thuesMorning === -1 ||
+                currentSceduleTemp.thuesEvening === -1 ||
+                currentSceduleTemp.wedMorning === -1 ||
+                currentSceduleTemp.wedEvening === -1 ||
+                currentSceduleTemp.thursMorning === -1 ||
+                currentSceduleTemp.thuesEvening === -1 ||
+                currentSceduleTemp.friMorning === -1 ||
+                currentSceduleTemp.friEvening === -1)
+        ) {
+            setHasWorkplace(false);
+        } else setHasWorkplace(true);
     }
 
     function closeScheduleForm() {
         setCurrentScedule(undefined);
+        setHasWorkplace(true);
     }
 
     function saveSchedule() {
@@ -94,7 +114,7 @@ export default function ParticipantPopUp({
 
         const result = schedules.filter(
             s =>
-                (!s.endDate || s.endDate.getTime() > currentScedule.startDate.getTime()) &&
+                (!s.endDate || compareDateBiggerThan(s.endDate, currentScedule.startDate)) &&
                 s.id !== currentScedule.id &&
                 ((s.monMorning != null && currentScedule.monMorning != null) ||
                     (s.monEvening != null && currentScedule.monEvening != null) ||
@@ -428,22 +448,74 @@ export default function ParticipantPopUp({
                                     setCurrentScedule({...currentScedule, endDate: fromDateString(value)})
                                 }
                             />
+
+                            <Input
+                                type="checkbox"
+                                id="HasNoWorkplace"
+                                label="Vaste werkplek"
+                                labelPos="left"
+                                checked={hasWorkplace}
+                                onChange={setHasWorkplace}
+                            />
+
+                            {!hasWorkplace && (
+                                <div className="grid grid-cols-2 gap-x-6 gap-y-4 col-span-2">
+                                    <span
+                                        className="col-span-2 text-[18px] font-extrabold text-center
+                                            text-(--color-darkblue)">
+                                        Dagen aanwezig
+                                    </span>
+
+                                    {(
+                                        [
+                                            ["monMorning", "Maandag ochtend"],
+                                            ["monEvening", "Maandag middag"],
+                                            ["thuesMorning", "Dinsdag ochtend"],
+                                            ["thuesEvening", "Dinsdag middag"],
+                                            ["wedMorning", "Woensdag ochtend"],
+                                            ["wedEvening", "Woensdag middag"],
+                                            ["thursMorning", "Donderdag ochtend"],
+                                            ["thursEvening", "Donderdag middag"],
+                                            ["friMorning", "Vrijdag ochtend"],
+                                            ["friEvening", "Vrijdag middag"],
+                                        ] as const
+                                    ).map(day => (
+                                        <Input
+                                            type="checkbox"
+                                            id={day[0]}
+                                            label={`${day[1]}${currentScedule[day[0]] && currentScedule[day[0]] !== -1 ? " !" : ""}`}
+                                            labelPos="left"
+                                            labelClassName={`ml-1.5 mr-auto font-semibold ${currentScedule[day[0]] && currentScedule[day[0]] !== -1 ? "text-(--color-red)" : "text-(--color-darkblue)"}`}
+                                            checked={!hasWorkplace && currentScedule[day[0]] === -1}
+                                            onChange={value => {
+                                                setCurrentScedule({
+                                                    ...currentScedule,
+                                                    [day[0]]: value ? -1 : undefined,
+                                                });
+                                            }}
+                                        />
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
-                        <FloorPlans
-                            participants={participants}
-                            setParticipants={setParticipants}
-                            rooms={rooms}
-                            height="h-42"
-                            stacked
-                            popupPropsExtra={{
-                                currentScedule: currentScedule,
-                                setCurrentScedule: setCurrentScedule,
-                                currentParticipant: currentParticipant,
-                                isInfo: isInfo,
-                            }}
-                            PopUpContent={ParticipantpopUpFloorplans}
-                            currentEditedScedule={currentScedule}></FloorPlans>
+                        {hasWorkplace && (
+                            <FloorPlans
+                                participants={participants}
+                                setParticipants={setParticipants}
+                                rooms={rooms}
+                                height="h-42"
+                                stacked
+                                popupPropsExtra={{
+                                    currentScedule: currentScedule,
+                                    setCurrentScedule: setCurrentScedule,
+                                    currentParticipant: currentParticipant,
+                                    isInfo: isInfo,
+                                }}
+                                PopUpContent={ParticipantpopUpFloorplans}
+                                currentEditedScedule={currentScedule}
+                            />
+                        )}
                     </div>
                 ) : (
                     <>

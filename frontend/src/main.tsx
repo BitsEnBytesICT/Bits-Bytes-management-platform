@@ -53,9 +53,7 @@ function App() {
         updateIsMobile();
         mediaQuery.addEventListener("change", updateIsMobile);
 
-        return () => {
-            mediaQuery.removeEventListener("change", updateIsMobile);
-        };
+        return () => mediaQuery.removeEventListener("change", updateIsMobile);
     }, []);
 
     if (isMobile) return <Mobile />;
